@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{27BDEDD5-1357-46BB-A934-076536DAC68A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WifiManager.Core", "src\WifiManager.Core\WifiManager.Core.csproj", "{83A2B4FA-A567-43A8-84A7-FD3CCCB6A7A0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{366862BB-3D18-468A-BE9A-ADD7B3A286FB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WifiManager.Core.Tests", "tests\WifiManager.Core.Tests\WifiManager.Core.Tests.csproj", "{527A7E21-83B3-4427-AC1B-53C88523AFD9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WifiManager.App", "src\WifiManager.App\WifiManager.App.csproj", "{F3760412-68BA-4449-B117-F0CBFEB0FE7D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WifiManager.App.Tests", "tests\WifiManager.App.Tests\WifiManager.App.Tests.csproj", "{580F3DA9-1696-4CC6-A653-E8B3225BE1D3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{83A2B4FA-A567-43A8-84A7-FD3CCCB6A7A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83A2B4FA-A567-43A8-84A7-FD3CCCB6A7A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83A2B4FA-A567-43A8-84A7-FD3CCCB6A7A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83A2B4FA-A567-43A8-84A7-FD3CCCB6A7A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{527A7E21-83B3-4427-AC1B-53C88523AFD9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{527A7E21-83B3-4427-AC1B-53C88523AFD9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{527A7E21-83B3-4427-AC1B-53C88523AFD9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{527A7E21-83B3-4427-AC1B-53C88523AFD9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F3760412-68BA-4449-B117-F0CBFEB0FE7D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F3760412-68BA-4449-B117-F0CBFEB0FE7D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F3760412-68BA-4449-B117-F0CBFEB0FE7D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F3760412-68BA-4449-B117-F0CBFEB0FE7D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{580F3DA9-1696-4CC6-A653-E8B3225BE1D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{580F3DA9-1696-4CC6-A653-E8B3225BE1D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{580F3DA9-1696-4CC6-A653-E8B3225BE1D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{580F3DA9-1696-4CC6-A653-E8B3225BE1D3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{83A2B4FA-A567-43A8-84A7-FD3CCCB6A7A0} = {27BDEDD5-1357-46BB-A934-076536DAC68A}
+		{527A7E21-83B3-4427-AC1B-53C88523AFD9} = {366862BB-3D18-468A-BE9A-ADD7B3A286FB}
+		{F3760412-68BA-4449-B117-F0CBFEB0FE7D} = {27BDEDD5-1357-46BB-A934-076536DAC68A}
+		{580F3DA9-1696-4CC6-A653-E8B3225BE1D3} = {366862BB-3D18-468A-BE9A-ADD7B3A286FB}
+	EndGlobalSection
+EndGlobal

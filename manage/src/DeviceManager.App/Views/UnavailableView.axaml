@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             x:Class="DeviceManager.App.Views.UnavailableView"
+             x:DataType="vm:UnavailablePage">
+  <Border Classes="panel">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="label" Text="Chưa hỗ trợ trên thiết bị này" />
+      <TextBlock Text="{Binding Reason}" />
+      <TextBlock Classes="heading" Text="Cách tự kiểm tra" AutomationProperties.HeadingLevel="2" />
+      <TextBlock Text="{Binding Manual}" />
+    </StackPanel>
+  </Border>
+</UserControl>

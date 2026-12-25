@@ -1,0 +1,395 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DeviceRecovery.App.ViewModels"
+        xmlns:core="using:DeviceRecovery.Core"
+        x:Class="DeviceRecovery.App.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Device Recovery Manager" Icon="/Assets/app.ico"
+        Width="960" Height="760" MinWidth="640" MinHeight="560">
+
+  <Window.DataTemplates>
+    <!-- Nhóm câu hỏi chọn một -->
+    <DataTemplate DataType="vm:ChoiceGroup">
+      <Border Classes="panel" Margin="0,0,0,12">
+        <StackPanel Spacing="4" AutomationProperties.Name="{Binding Title}">
+          <TextBlock Classes="heading" Text="{Binding Title}" AutomationProperties.HeadingLevel="2" />
+          <TextBlock Classes="muted" Text="{Binding Hint}" IsVisible="{Binding HasHint}" />
+          <ItemsControl ItemsSource="{Binding Options}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:ChoiceOption">
+                <RadioButton GroupName="{Binding Group}" IsChecked="{Binding IsSelected}"
+                             AutomationProperties.Name="{Binding Label}"
+                             AutomationProperties.HelpText="{Binding $parent[ItemsControl].((vm:ChoiceGroup)DataContext).Title}">
+                  <TextBlock Text="{Binding Label}" />
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:SourceItem">
+      <StackPanel>
+        <Button IsVisible="{Binding CanOpen}" CommandParameter="{Binding LinkId}"
+                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}">
+          <TextBlock Text="{Binding Title}" />
+        </Button>
+        <StackPanel IsVisible="{Binding !CanOpen}">
+          <TextBlock Text="{Binding Title}" />
+          <TextBlock Classes="muted" Text="{Binding Note}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- 01 -->
+    <DataTemplate DataType="vm:DevicePage">
+      <StackPanel Spacing="12">
+        <TextBlock Text="Ứng dụng giúp chủ máy tìm cách chính thức để vào lại thiết bị và giữ dữ liệu. Ứng dụng không hỏi mã, không dò mã và không lưu gì sau khi bạn đóng." />
+        <TextBlock Classes="muted" Text="Kỹ thuật viên có thể cùng đọc hướng dẫn nếu bạn đồng ý. Bạn cần tự làm các bước xác minh." />
+        <ContentControl Content="{Binding Platforms}" />
+        <StackPanel IsVisible="{Binding HasSession}">
+          <ItemsControl ItemsSource="{Binding Questions.Items}" />
+          <Border Classes="panel" Margin="0,0,0,12">
+            <CheckBox IsChecked="{Binding KeepDataOnly}" AutomationProperties.Name="Chỉ xem cách giữ dữ liệu">
+              <StackPanel>
+                <TextBlock Classes="label" Text="Chỉ xem cách giữ dữ liệu" />
+                <TextBlock Classes="muted" Text="Khi bật, ứng dụng không mở hướng dẫn xóa máy." />
+              </StackPanel>
+            </CheckBox>
+          </Border>
+          <Button Classes="primary" Content="Bắt đầu" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Classify}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- 02 -->
+    <DataTemplate DataType="vm:ClassifyPage">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="muted" Text="Trả lời những gì bạn biết. Có thể xem phương án bất cứ lúc nào." />
+        <ItemsControl ItemsSource="{Binding Questions.Items}" />
+        <Border Classes="panel" IsVisible="{Binding AsksChangeTime}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="heading" Text="Bạn đổi mã lúc nào?" AutomationProperties.HeadingLevel="2" />
+            <WrapPanel>
+              <DatePicker SelectedDate="{Binding ChangeDate}" MinYear="{Binding MinDate}" MaxYear="{Binding MaxDate}" Margin="0,0,8,8" AutomationProperties.Name="Ngày đổi mã" />
+              <TimePicker SelectedTime="{Binding ChangeTime}" ClockIdentifier="24HourClock" Margin="0,0,8,8" AutomationProperties.Name="Giờ đổi mã" />
+            </WrapPanel>
+            <TextBlock Text="{Binding ChangeTimeText}" AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
+        </Border>
+        <WrapPanel>
+          <Button Classes="primary" Content="Xem phương án" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Plans}" />
+          <Button Content="Quay lại chọn thiết bị" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Device}" />
+        </WrapPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- 03 -->
+    <DataTemplate DataType="vm:PlansPage">
+      <StackPanel Spacing="12">
+        <Border Classes="warning" IsVisible="{Binding HasTimeLimit}">
+          <TextBlock Text="{Binding TimeLimitText, StringFormat='Có thời hạn. {0}'}" />
+        </Border>
+        <Border Classes="note" IsVisible="{Binding DriveJustUnlocked}">
+          <TextBlock Text="Ổ đĩa đã mở nhưng bạn chưa đăng nhập Windows. Hãy chọn lại màn hình đang hiện trên máy." />
+        </Border>
+        <ItemsControl ItemsSource="{Binding Proposals}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ProposalItem">
+              <Border Classes="panel" Margin="0,0,0,12">
+                <StackPanel Spacing="8">
+                  <Border Classes="chip" IsVisible="{Binding !IsRisky}"><TextBlock Classes="label small" Text="{Binding LabelText}" /></Border>
+                  <Border Classes="chip warn" IsVisible="{Binding IsRisky}"><TextBlock Classes="label small" Text="{Binding LabelText, StringFormat='Cảnh báo: {0}'}" /></Border>
+                  <TextBlock Classes="heading" Text="{Binding Rule.Title}" AutomationProperties.HeadingLevel="2" />
+                  <TextBlock Text="{Binding Reason}" />
+                  <TextBlock Classes="label" Text="{Binding DeadlineText}" IsVisible="{Binding HasDeadline}" />
+                  <TextBlock Text="{Binding Rule.DataImpact, StringFormat='Dữ liệu: {0}'}" />
+                  <Button Classes="primary" Content="Xem từng bước" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}" AutomationProperties.Name="{Binding OpenName}" />
+                  <Expander Header="Điều kiện, nơi thao tác và nguồn" HorizontalAlignment="Stretch">
+                    <StackPanel Spacing="8">
+                      <ItemsControl ItemsSource="{Binding Conditions}" IsVisible="{Binding HasConditions}" />
+                      <TextBlock Text="{Binding Where, StringFormat='Nơi thao tác: {0}.'}" />
+                      <TextBlock Text="{Binding Rule.DoneWhen, StringFormat='Hoàn thành khi: {0}'}" />
+                      <TextBlock Text="{Binding Rule.StopWhen, StringFormat='Dừng khi: {0}'}" />
+                      <ItemsControl ItemsSource="{Binding Sources}" />
+                      <TextBlock Classes="muted" Text="{Binding RuleInfo}" />
+                    </StackPanel>
+                  </Expander>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Classes="panel" IsVisible="{Binding HasMissing}">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="heading" Text="Thông tin còn thiếu có thể đổi kết quả" AutomationProperties.HeadingLevel="2" />
+            <ItemsControl ItemsSource="{Binding Missing}" />
+          </StackPanel>
+        </Border>
+        <Expander Header="Đã thử" IsVisible="{Binding HasAttempts}" HorizontalAlignment="Stretch">
+          <ItemsControl ItemsSource="{Binding Attempts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:AttemptItem">
+                <StackPanel Margin="0,0,0,8">
+                  <TextBlock Text="{Binding Text}" />
+                  <Button Content="Xem lại cách này" Command="{Binding ReopenCommand}" AutomationProperties.Name="{Binding ReopenName}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Expander>
+        <Expander Header="Cách đã loại và lý do" IsVisible="{Binding HasRejected}" HorizontalAlignment="Stretch">
+          <ItemsControl ItemsSource="{Binding Rejected}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:RejectedItem">
+                <StackPanel Margin="0,0,0,8">
+                  <TextBlock Classes="label" Text="{Binding Title}" />
+                  <TextBlock Text="{Binding Reasons}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Expander>
+        <WrapPanel>
+          <Button Content="Sửa thông tin" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Classify}" />
+          <Button Content="Kiểm tra dữ liệu" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Data}" />
+          <Button Content="Ghi nhận kết quả" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Result}" />
+          <Button Content="Mở trang hỗ trợ của hãng" Command="{Binding Main.OpenSupportCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- 04 -->
+    <DataTemplate DataType="vm:GuidePage">
+      <StackPanel Spacing="12">
+        <Border Classes="warning" IsVisible="{Binding HasDeadline}">
+          <TextBlock Text="{Binding DeadlineText, StringFormat='Có thời hạn. {0}'}" />
+        </Border>
+        <Border Classes="panel">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="muted" Text="{Binding StepNumber}" AutomationProperties.LiveSetting="Polite" />
+            <StackPanel Spacing="12" IsVisible="{Binding IsStep}">
+              <TextBlock Classes="label" Text="{Binding Step.Where}" />
+              <Border Classes="warning" IsVisible="{Binding HasWarning}"><TextBlock Text="{Binding WarningText}" /></Border>
+              <TextBlock FontSize="18" LineHeight="28" Text="{Binding Step.Text}" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock Classes="muted" IsVisible="{Binding Step.NeedsInternet}" Text="Bước này cần Internet. Nếu chưa có mạng, bạn có thể quay lại và làm sau." />
+              <Button IsVisible="{Binding HasLink}" Command="{Binding Main.OpenLinkCommand}" CommandParameter="{Binding Step.LinkId}"><TextBlock Text="{Binding LinkText}" /></Button>
+              <WrapPanel>
+                <Button Classes="primary" Content="Đã thực hiện" Command="{Binding DoneCommand}" />
+                <Button Content="Không thấy tùy chọn" Command="{Binding NotVisibleCommand}" />
+                <Button Content="Đang bị giới hạn" Command="{Binding RateLimitedCommand}" />
+                <Button Content="Đã vào được máy" Command="{Binding SignedInCommand}" />
+                <Button Content="Dừng" Command="{Binding StopCommand}" />
+              </WrapPanel>
+            </StackPanel>
+            <StackPanel Spacing="12" IsVisible="{Binding IsLastQuestion}">
+              <TextBlock Classes="heading" Text="{Binding FinishQuestion}" />
+              <TextBlock Text="{Binding Rule.DoneWhen, StringFormat='Hoàn thành khi: {0}'}" />
+              <WrapPanel>
+                <Button Content="Đã vào được máy" Command="{Binding SignedInCommand}" />
+                <Button Content="{Binding FinishText}" Command="{Binding FinishCommand}" />
+                <Button Content="Không thấy tùy chọn" Command="{Binding NotVisibleCommand}" />
+                <Button Content="Dừng" Command="{Binding StopCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{Binding Rule.StopWhen, StringFormat='Dừng khi: {0}'}" />
+        <TextBlock Text="{Binding Rule.DataImpact, StringFormat='Dữ liệu: {0}'}" />
+        <WrapPanel><Button Content="Quay lại" Command="{Binding PreviousStepCommand}" /></WrapPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- 05 -->
+    <DataTemplate DataType="vm:DataPage">
+      <StackPanel Spacing="12">
+        <Border Classes="warning" IsVisible="{Binding HasTimeLimit}">
+          <TextBlock Text="Có thời hạn. Còn một cách chỉ dùng được trong 72 giờ sau khi đổi mã. Kiểm tra cách đó trước khi tìm bản sao lưu." />
+        </Border>
+        <TextBlock Text="Chọn dữ liệu bạn không muốn mất, rồi cho biết bản sao đang ở đâu. Thấy tên một bản sao lưu chưa đủ để biết bản đó dùng được." />
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:DataItemRow">
+              <Border Classes="panel" Margin="0,0,0,8" Padding="16,8">
+                <StackPanel Spacing="8">
+                  <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Name}" />
+                  <StackPanel Spacing="8" IsVisible="{Binding IsSelected}" Margin="28,0,0,8">
+                    <TextBlock Classes="label" Text="Nơi lưu" />
+                    <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" PlaceholderText="Chọn nơi lưu" AutomationProperties.Name="{Binding SourceName}" />
+                    <StackPanel Spacing="8" IsVisible="{Binding HasCopy}">
+                      <TextBlock Classes="label" Text="Ngày gần nhất (bỏ trống nếu không rõ)" />
+                      <DatePicker SelectedDate="{Binding Date}" AutomationProperties.Name="{Binding DateName}"
+                                  MinYear="{Binding $parent[ItemsControl].((vm:DataPage)DataContext).MinDate}"
+                                  MaxYear="{Binding $parent[ItemsControl].((vm:DataPage)DataContext).MaxDate}" />
+                      <StackPanel Spacing="8" IsVisible="{Binding NeedsAccount}">
+                        <TextBlock Classes="label" Text="Tài khoản lưu bản sao" />
+                        <ComboBox ItemsSource="{Binding Accesses}" SelectedItem="{Binding Access}" AutomationProperties.Name="{Binding AccessName}" />
+                      </StackPanel>
+                      <TextBlock Classes="label" Text="Bạn đã kiểm tra bản sao thế nào?" />
+                      <ComboBox ItemsSource="{Binding Evidences}" SelectedItem="{Binding Evidence}" AutomationProperties.Name="{Binding EvidenceName}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <CheckBox IsChecked="{Binding NoImportantData}" Content="Không có dữ liệu nào cần giữ" />
+
+        <Border Classes="panel" IsVisible="{Binding HasSummary}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="heading" Text="Tóm tắt" AutomationProperties.HeadingLevel="2" />
+            <StackPanel IsVisible="{Binding HasSynced}"><TextBlock Classes="label" Text="Đang đồng bộ" /><ItemsControl ItemsSource="{Binding Summary.Synced}" /></StackPanel>
+            <StackPanel IsVisible="{Binding HasBackedUp}"><TextBlock Classes="label" Text="Có bản sao lưu" /><ItemsControl ItemsSource="{Binding Summary.BackedUp}" /></StackPanel>
+            <StackPanel IsVisible="{Binding HasOnlyOnDevice}"><TextBlock Classes="label" Text="Chỉ còn trên máy bị khóa" /><ItemsControl ItemsSource="{Binding Summary.OnlyOnDevice}" /></StackPanel>
+            <StackPanel IsVisible="{Binding HasNotVerified}"><TextBlock Classes="label" Text="Chưa xác minh" /><ItemsControl ItemsSource="{Binding Summary.NotVerified}" /></StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="panel" IsVisible="{Binding HasUnresolved}">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="heading" Text="Câu bạn chưa trả lời được" AutomationProperties.HeadingLevel="2" />
+            <TextBlock Classes="muted" Text="Đánh dấu nếu bạn đã tìm hiểu mà vẫn không biết. Các câu này có thể làm đổi phương án." />
+            <ItemsControl ItemsSource="{Binding Unresolved}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:UnresolvedRow">
+                  <CheckBox IsChecked="{Binding IsAccepted}" AutomationProperties.Name="{Binding CheckName}"><TextBlock Text="{Binding CheckName}" /></CheckBox>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="panel">
+          <StackPanel Spacing="8">
+            <CheckBox IsChecked="{Binding KeepDataOnly}" Content="Chỉ xem cách giữ dữ liệu" />
+            <Button Content="Xem phương án cuối cùng: xóa máy" Command="{Binding OpenLastResortCommand}" IsVisible="{Binding CanSeeLastResort}" />
+          </StackPanel>
+        </Border>
+        <WrapPanel>
+          <Button Classes="primary" Content="Quay lại phương án" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Plans}" />
+          <Button Content="Sửa thông tin" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Classify}" />
+          <Button Content="Mở trang hỗ trợ của hãng" Command="{Binding Main.OpenSupportCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- 05, nhánh cuối cùng -->
+    <DataTemplate DataType="vm:ErasePage">
+      <StackPanel Spacing="12">
+        <TextBlock Text="Ứng dụng không xóa máy. Phần này chỉ giúp bạn kiểm tra trước khi đọc hướng dẫn của hãng." />
+        <Border Classes="panel" IsVisible="{Binding IsNotReady}">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="heading" Text="Chưa đủ điều kiện để mở hướng dẫn" AutomationProperties.HeadingLevel="2" />
+            <ItemsControl ItemsSource="{Binding Conditions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:GuardRow">
+                  <StackPanel Margin="0,0,0,8">
+                    <TextBlock><Run FontWeight="SemiBold" Text="{Binding State}" /><Run Text=": " /><Run Text="{Binding Text}" /></TextBlock>
+                    <TextBlock Classes="muted" Text="{Binding WhatToDo}" IsVisible="{Binding NotMet}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <StackPanel Spacing="12" IsVisible="{Binding IsReady}">
+          <Border Classes="warning">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="heading" Text="Cảnh báo: dữ liệu có thể mất" AutomationProperties.HeadingLevel="2" />
+              <ItemsControl ItemsSource="{Binding Summary.BackedUp}" />
+              <ItemsControl ItemsSource="{Binding Summary.Synced}" />
+              <ItemsControl ItemsSource="{Binding Summary.Warnings}" />
+              <StackPanel IsVisible="{Binding HasNotVerified}"><TextBlock Classes="label" Text="Chưa xác minh" /><ItemsControl ItemsSource="{Binding Summary.NotVerified}" /></StackPanel>
+              <TextBlock Text="{Binding BackupAdvice}" />
+              <CheckBox IsChecked="{Binding IsAcknowledged}" AutomationProperties.Name="Tôi hiểu dữ liệu trên máy có thể mất vĩnh viễn">
+                <TextBlock Classes="label" Text="Tôi hiểu dữ liệu trên máy có thể mất vĩnh viễn" />
+              </CheckBox>
+            </StackPanel>
+          </Border>
+          <Border Classes="panel">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="heading" Text="{Binding GuideTitle}" AutomationProperties.HeadingLevel="2" />
+              <TextBlock Text="Đọc hướng dẫn trên trang của hãng. Bạn tự quyết định và xác nhận trong công cụ của hãng." />
+              <Button IsVisible="{Binding IsAllowed}" Command="{Binding Main.OpenLinkCommand}" CommandParameter="{Binding GuideLink}"><TextBlock Text="{Binding OpenText}" /></Button>
+              <TextBlock Text="{Binding CheckAfterwards, StringFormat='Sau khi làm xong: {0}'}" />
+              <Button IsVisible="{Binding IsAllowed}" Content="Tôi đã làm xong, ghi nhận kết quả" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Result}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <WrapPanel>
+          <Button Classes="primary" Content="Quay lại kiểm tra dữ liệu" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Data}" />
+          <Button Content="Mở trang hỗ trợ của hãng" Command="{Binding Main.OpenSupportCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- 06 -->
+    <DataTemplate DataType="vm:ResultPage">
+      <StackPanel Spacing="12">
+        <Border Classes="note">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="heading" Text="{Binding OutcomeText}" AutomationProperties.HeadingLevel="2" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="{Binding GoalText}" />
+          </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Groups}" />
+        <Border Classes="panel">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="heading" Text="Bước tiếp theo" AutomationProperties.HeadingLevel="2" />
+            <ItemsControl ItemsSource="{Binding NextSteps}" />
+            <StackPanel IsVisible="{Binding HasDataToCheck}"><TextBlock Classes="label" Text="Dữ liệu cần kiểm tra" /><ItemsControl ItemsSource="{Binding DataToCheck}" /></StackPanel>
+            <StackPanel IsVisible="{Binding HasAttempts}">
+              <TextBlock Classes="label" Text="Cách đã thử" />
+              <ItemsControl ItemsSource="{Binding Attempts}">
+                <ItemsControl.ItemTemplate><DataTemplate DataType="vm:AttemptItem"><TextBlock Text="{Binding Text}" /></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock Classes="muted" Text="{Binding DeviceText}" />
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="muted" Text="Kết quả này chỉ hiện trong phiên hiện tại và mất khi bạn kết thúc phiên hoặc đóng ứng dụng." />
+        <WrapPanel>
+          <Button Content="Xem phương án" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Plans}" />
+          <Button Content="Kiểm tra dữ liệu" Command="{Binding Main.GoCommand}" CommandParameter="{x:Static vm:Page.Data}" />
+        </WrapPanel>
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <LayoutTransformControl>
+    <LayoutTransformControl.LayoutTransform>
+      <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}" />
+    </LayoutTransformControl.LayoutTransform>
+    <DockPanel>
+      <!-- Luôn hiện, nằm ngoài vùng cuộn: kết thúc phiên được từ mọi màn hình, kể cả khi phóng 200% -->
+      <Border DockPanel.Dock="Top" Padding="12,10,4,2">
+        <WrapPanel>
+          <Button x:Name="EndSessionButton" Content="Kết thúc phiên" Command="{Binding EndSessionCommand}" />
+          <TextBlock Text="Cỡ chữ" VerticalAlignment="Center" Margin="8,0,8,8" />
+          <ComboBox x:Name="ZoomBox" ItemsSource="{Binding ZoomLevels}" SelectedIndex="{Binding ZoomIndex}" MinWidth="96" Margin="0,0,8,8" HorizontalAlignment="Left" AutomationProperties.Name="Cỡ chữ" />
+        </WrapPanel>
+      </Border>
+      <Border Classes="surface" Margin="12,0" BorderThickness="1,1,1,0" CornerRadius="10,10,0,0">
+      <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="760" Margin="20,22,20,20" Spacing="12">
+          <TextBlock x:Name="PageTitle" Classes="title" Text="{Binding Current.Title}" Focusable="True" AutomationProperties.HeadingLevel="1" />
+          <Border Classes="note" IsVisible="{Binding HasNotice}"><TextBlock Text="{Binding Notice}" AutomationProperties.LiveSetting="Assertive" /></Border>
+          <Border x:Name="LinkWarning" Classes="warning" IsVisible="{Binding HasPendingLink}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Binding PendingLinkText}" AutomationProperties.LiveSetting="Assertive" />
+              <WrapPanel>
+                <Button Content="Mở trang" Command="{Binding ConfirmPendingLinkCommand}" />
+                <Button x:Name="CancelLinkButton" Content="Không mở" Command="{Binding CancelPendingLinkCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <ContentControl Content="{Binding Current}" />
+        </StackPanel>
+      </ScrollViewer>
+      </Border>
+    </DockPanel>
+  </LayoutTransformControl>
+</Window>

@@ -1,0 +1,128 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:DeviceManager.Core"
+             xmlns:local="using:DeviceManager.App"
+             x:Class="DeviceManager.App.App"
+             Name="Device Manager"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Icons.axaml" />
+        <ResourceInclude Source="/Colors.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.DataTemplates>
+    <!-- Mọi số đo đều hiện nguồn, thời điểm và trạng thái bằng chữ -->
+    <DataTemplate DataType="core:Reading">
+      <Border Classes="row"><Grid ColumnDefinitions="200,*,120">
+        <TextBlock Classes="label" Text="{Binding Label}" />
+        <StackPanel Grid.Column="1" Margin="12,0">
+          <TextBlock Text="{Binding Value}" />
+          <TextBlock Classes="muted" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="muted small" Text="{Binding SourceText}" />
+        </StackPanel>
+        <TextBlock Grid.Column="2" Classes="muted" Text="{Binding StatusText}" />
+      </Grid></Border>
+    </DataTemplate>
+  </Application.DataTemplates>
+  <Application.Styles>
+    <!-- Theme chung ở thư mục theme/, theo DESIGN.md. Ở đây chỉ để phần riêng của app. -->
+    <StyleInclude Source="/Theme.axaml" />
+    <Style Selector="ComboBox, TextBox, CalendarDatePicker"><Setter Property="Margin" Value="0,0,8,8" /></Style>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="CalendarDatePicker /template/ TextBox">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <!-- Khung: nút thiết bị, nhóm thông tin ở thanh trên và nút cuối menu -->
+    <Style Selector="TextBlock.line">
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.attention"><Setter Property="Foreground" Value="{DynamicResource W.Warn}" /></Style>
+    <Style Selector="Border.fact">
+      <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+      <Setter Property="BorderThickness" Value="1,0,0,0" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Margin" Value="8,3,0,3" />
+    </Style>
+    <Style Selector="Border.fact > StackPanel"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <!-- Hẹp thì kết nối và quyền dồn vào dòng dưới tên thiết bị, vẫn luôn hiện -->
+    <Style Selector="TextBlock.tight, Border.tight TextBlock.wide, Border.tight Border.wide"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Border.tight TextBlock.tight"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="Button.danger"><Setter Property="Foreground" Value="{DynamicResource W.Bad}" /></Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource W.Bad}" /></Style>
+    <Style Selector="Button.nav">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="7,3" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.nav:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource W.Hover}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+    </Style>
+    <!-- Chỉ ẩn chữ của chính nút: bảng xổ cũng là con của nút nên không dùng bộ chọn rộng hơn -->
+    <Style Selector="Button.nav.compact > DockPanel > TextBlock"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Button.nav.compact"><Setter Property="Padding" Value="3" /></Style>
+    <Style Selector="FlyoutPresenter">
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="MaxWidth" Value="800" />
+      <Setter Property="Background" Value="{DynamicResource W.Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource W.LineStrong}" />
+    </Style>
+    <Style Selector="ListBox.pick, ListBox.segment"><Setter Property="BorderThickness" Value="0" /></Style>
+    <Style Selector="ListBox.pick">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="MaxHeight" Value="260" />
+    </Style>
+    <Style Selector="ListBox.pick ListBoxItem">
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.segment">
+      <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="ListBox.segment ListBoxItem">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="14,4" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    </Style>
+    <Style Selector="ListBox.segment ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource W.Thumb}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource W.LineStrong}" />
+      <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+    </Style>
+
+    <!-- Màu theo trang -->
+    <Style Selector="ListBox.segment ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource W.Accent}" /></Style>
+    <Style Selector="Border.tile.page">
+      <Setter Property="Background" Value="{Binding $self.(local:PageColor.Tint)}" />
+      <Setter Property="TextElement.Foreground" Value="{Binding $self.(local:PageColor.Solid)}" />
+    </Style>
+    <Style Selector="Border.tile.page.strong, ListBox.menu ListBoxItem:selected Border.tile.page">
+      <Setter Property="Background" Value="{Binding $self.(local:PageColor.Solid)}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource W.OnAccent}" />
+    </Style>
+    <Style Selector="ListBox.menu ListBoxItem:selected Border.item"><Setter Property="Background" Value="{Binding $self.(local:PageColor.Tint)}" /></Style>
+    <Style Selector="ScrollViewer#Scroller TextBlock.heading"><Setter Property="Foreground" Value="{Binding $self.(local:PageColor.Solid)}" /></Style>
+  </Application.Styles>
+</Application>

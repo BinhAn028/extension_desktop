@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeviceRecovery.App/DeviceRecovery.App.csproj" />
+    <Project Path="src/DeviceRecovery.Core/DeviceRecovery.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeviceRecovery.Tests/DeviceRecovery.Tests.csproj" />
+  </Folder>
+</Solution>

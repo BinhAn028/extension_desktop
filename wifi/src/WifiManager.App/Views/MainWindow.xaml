@@ -1,0 +1,170 @@
+<ui:FluentWindow x:Class="WifiManager.App.Views.MainWindow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:core="clr-namespace:WifiManager.Core;assembly=WifiManager.Core"
+             xmlns:controls="clr-namespace:WifiManager.App.Controls"
+             xmlns:services="clr-namespace:WifiManager.App.Services"
+             xmlns:vm="clr-namespace:WifiManager.App.ViewModels"
+             xmlns:views="clr-namespace:WifiManager.App.Views"
+             Title="Quản lý Wi-Fi" Icon="/WifiManager;component/Assets/app.ico"
+             Width="1360" Height="880" MinWidth="1120" MinHeight="640" WindowStartupLocation="CenterScreen"
+             FontFamily="Segoe UI Variable Text, Segoe UI" ExtendsContentIntoTitleBar="True" WindowBackdropType="None"
+             Background="{DynamicResource W.Chrome}">
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type vm:NetworksViewModel}"><views:NetworksView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ChannelsViewModel}"><views:ChannelsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:QualityViewModel}"><views:QualityView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SavedNetworksViewModel}"><views:SavedNetworksView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+
+  </Window.Resources>
+  <Window.InputBindings>
+    <KeyBinding Modifiers="Ctrl" Key="D1" Command="{Binding OpenPageCommand}" CommandParameter="0" />
+    <KeyBinding Modifiers="Ctrl" Key="D2" Command="{Binding OpenPageCommand}" CommandParameter="1" />
+    <KeyBinding Modifiers="Ctrl" Key="D3" Command="{Binding OpenPageCommand}" CommandParameter="2" />
+    <KeyBinding Modifiers="Ctrl" Key="D4" Command="{Binding OpenPageCommand}" CommandParameter="3" />
+    <KeyBinding Modifiers="Ctrl" Key="D5" Command="{Binding OpenPageCommand}" CommandParameter="4" />
+    <KeyBinding Modifiers="Ctrl" Key="B" Command="{Binding ToggleMenuCommand}" />
+    <KeyBinding Key="F5" Command="{Binding Pages[0].ScanCommand}" />
+  </Window.InputBindings>
+  <!-- Nền đặt ở Grid vì WPF-UI tự ghi đè nền của cửa sổ mỗi khi đổi giao diện. -->
+  <Grid Background="{DynamicResource W.Chrome}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <ui:TitleBar Grid.ColumnSpan="2" Title="Quản lý Wi-Fi">
+      <ui:TitleBar.Icon><ui:ImageIcon Source="/WifiManager;component/Assets/app.ico" /></ui:TitleBar.Icon>
+    </ui:TitleBar>
+
+    <DockPanel Grid.Row="1" Margin="12,4,12,12">
+      <DockPanel.Style>
+        <Style TargetType="DockPanel">
+          <Setter Property="Width" Value="232" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True"><Setter Property="Width" Value="44" /></DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </DockPanel.Style>
+
+      <Button DockPanel.Dock="Top" Style="{StaticResource ConnectionCard}" Command="{Binding OpenQualityCommand}" Margin="0,0,0,14"
+              AutomationProperties.Name="{Binding ConnectionText}" AutomationProperties.HelpText="Mở trang Chất lượng kết nối">
+        <Button.ToolTip>
+          <TextBlock><Run Text="{Binding ConnectionText, Mode=OneWay}" FontWeight="SemiBold" /><LineBreak /><Run Text="Xem chất lượng kết nối" /></TextBlock>
+        </Button.ToolTip>
+        <DockPanel>
+          <controls:SignalGlyph Width="26" Height="26" Percent="{Binding ConnectionPercent}" VerticalAlignment="Center" />
+          <StackPanel Style="{StaticResource WideOnly}" Margin="12,0,0,0" MinHeight="37" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ConnectionText}" Style="{StaticResource Heading}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding ConnectionSignal}" Style="{StaticResource CellNote}" />
+              <TextBlock Text="{Binding ConnectionDetail}" Style="{StaticResource CellNote}" />
+            </DockPanel>
+          </StackPanel>
+        </DockPanel>
+      </Button>
+
+      <!-- Chỉ cần chọn card khi máy có từ hai card trở lên. -->
+      <Border DockPanel.Dock="Top" Style="{StaticResource WideOnly}">
+        <ComboBox Margin="0,0,0,14" ItemsSource="{Binding Monitor.Interfaces}" SelectedItem="{Binding Monitor.SelectedInterface}" DisplayMemberPath="Description" AutomationProperties.Name="Card Wi-Fi">
+          <ComboBox.Style>
+            <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Monitor.Interfaces.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                <DataTrigger Binding="{Binding Monitor.Interfaces.Count}" Value="1"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </ComboBox.Style>
+        </ComboBox>
+      </Border>
+
+      <Button DockPanel.Dock="Bottom" Style="{StaticResource MenuButton}" Command="{Binding ToggleMenuCommand}" Margin="0,4,0,0" AutomationProperties.Name="Thu gọn hoặc mở rộng menu" ToolTip="Thu gọn hoặc mở rộng menu  Ctrl+B"
+              Visibility="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Converter={StaticResource Visible}, ConverterParameter=Not}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon FontSize="20" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}">
+            <ui:SymbolIcon.Style>
+              <Style TargetType="ui:SymbolIcon">
+                <Setter Property="Symbol" Value="PanelLeftContract24" />
+                <Style.Triggers><DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True"><Setter Property="Symbol" Value="PanelLeftExpand24" /></DataTrigger></Style.Triggers>
+              </Style>
+            </ui:SymbolIcon.Style>
+          </ui:SymbolIcon>
+          <TextBlock Text="Thu gọn" Margin="13,0,0,0" VerticalAlignment="Center" Style="{StaticResource WideOnly}" />
+        </StackPanel>
+      </Button>
+
+      <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding Page}" ItemContainerStyle="{StaticResource NavigationItem}" Padding="0"
+               Background="Transparent" BorderThickness="0" AutomationProperties.Name="Menu" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><DockPanel LastChildFill="False" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <DockPanel>
+              <Grid>
+                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" Filled="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" />
+                <!-- Khi menu thu gọn, lời nhắc rút lại thành chấm trên biểu tượng. -->
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource W.Warn}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0">
+                  <Ellipse.Style>
+                    <Style TargetType="Ellipse">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <MultiDataTrigger>
+                          <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding IsHint}" Value="True" />
+                            <Condition Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True" />
+                          </MultiDataTrigger.Conditions>
+                          <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Ellipse.Style>
+                </Ellipse>
+              </Grid>
+              <DockPanel Style="{StaticResource WideOnly}" Margin="13,0,0,0">
+                <Border DockPanel.Dock="Right" CornerRadius="5" Padding="7,1,7,2" VerticalAlignment="Center" Visibility="{Binding Badge, Converter={StaticResource Visible}}">
+                  <Border.Style>
+                    <Style TargetType="Border">
+                      <Setter Property="Background" Value="Transparent" />
+                      <Style.Triggers><DataTrigger Binding="{Binding IsHint}" Value="True"><Setter Property="Background" Value="{DynamicResource W.WarnTint}" /></DataTrigger></Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <TextBlock Text="{Binding Badge}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource ChipText}">
+                        <Setter Property="FontSize" Value="12.5" />
+                        <Style.Triggers><DataTrigger Binding="{Binding IsHint}" Value="True"><Setter Property="Foreground" Value="{DynamicResource W.Warn}" /><Setter Property="FontWeight" Value="SemiBold" /></DataTrigger></Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </Border>
+                <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource W.Surface}" BorderBrush="{DynamicResource W.Line}" BorderThickness="1,1,0,0" CornerRadius="10,0,0,0">
+      <Grid>
+        <ProgressBar IsIndeterminate="True" Height="2" VerticalAlignment="Top" Margin="10,0,0,0" AutomationProperties.Name="Đang quét" Visibility="{Binding Monitor.IsScanning, Converter={StaticResource Visible}}" />
+        <DockPanel Margin="28,22,28,20">
+          <ui:InfoBar DockPanel.Dock="Top" Margin="0,0,0,16" Severity="Warning" IsClosable="False" IsOpen="{Binding Monitor.HasProblem, Mode=OneWay}"
+                      Title="{Binding Monitor.Problem.Title}" Message="{Binding Monitor.Problem.Message}">
+            <ui:Button Content="Mở cài đặt" Command="{Binding FixProblemCommand}" Visibility="{Binding Monitor.Problem.SettingsUri, Converter={StaticResource Visible}, FallbackValue=Collapsed}" />
+          </ui:InfoBar>
+          <ContentControl Content="{Binding Page}" Focusable="False" />
+        </DockPanel>
+      </Grid>
+    </Border>
+
+    <ui:SnackbarPresenter x:Name="Snackbars" Grid.Row="1" Grid.Column="1" />
+    <ui:ContentDialogHost x:Name="Dialogs" Grid.RowSpan="2" Grid.ColumnSpan="2" />
+  </Grid>
+</ui:FluentWindow>

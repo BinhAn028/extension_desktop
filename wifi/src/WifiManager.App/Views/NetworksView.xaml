@@ -1,0 +1,176 @@
+<UserControl x:Class="WifiManager.App.Views.NetworksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:core="clr-namespace:WifiManager.Core;assembly=WifiManager.Core"
+             xmlns:controls="clr-namespace:WifiManager.App.Controls"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:services="clr-namespace:WifiManager.App.Services">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" MinHeight="150" MaxHeight="212" />
+      <RowDefinition Height="2.4*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="308" />
+    </Grid.ColumnDefinitions>
+
+    <DockPanel Grid.ColumnSpan="2" Margin="0,0,0,14">
+      <ui:Button DockPanel.Dock="Right" Content="Quét lại" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding ScanCommand}" ToolTip="F5" VerticalAlignment="Center" />
+      <StackPanel>
+        <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" MinHeight="17" />
+      </StackPanel>
+    </DockPanel>
+
+    <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,12">
+      <ui:TextBox DockPanel.Dock="Right" Width="280" PlaceholderText="Tìm theo tên hoặc BSSID" AutomationProperties.Name="Tìm mạng"
+                  Icon="{ui:SymbolIcon Search24}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+<Border Style="{StaticResource SegmentGroup}"><StackPanel Orientation="Horizontal">
+<RadioButton Style="{StaticResource Segment}" Content="Tất cả" GroupName="NetworkBand" IsChecked="{Binding Band, Converter={StaticResource Equals}, ConverterParameter={x:Null}}" />
+<RadioButton Style="{StaticResource Segment}" GroupName="NetworkBand" AutomationProperties.Name="2,4 GHz" IsChecked="{Binding Band, Converter={StaticResource Equals}, ConverterParameter={x:Static core:WifiBand.Band24}}"><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Margin="0,1,7,0" Fill="{DynamicResource W.Band24}" /><TextBlock Text="2,4 GHz" /></StackPanel></RadioButton>
+<RadioButton Style="{StaticResource Segment}" GroupName="NetworkBand" AutomationProperties.Name="5 GHz" IsChecked="{Binding Band, Converter={StaticResource Equals}, ConverterParameter={x:Static core:WifiBand.Band5}}"><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Margin="0,1,7,0" Fill="{DynamicResource W.Band5}" /><TextBlock Text="5 GHz" /></StackPanel></RadioButton>
+<RadioButton Style="{StaticResource Segment}" GroupName="NetworkBand" AutomationProperties.Name="6 GHz" IsChecked="{Binding Band, Converter={StaticResource Equals}, ConverterParameter={x:Static core:WifiBand.Band6}}"><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Margin="0,1,7,0" Fill="{DynamicResource W.Band6}" /><TextBlock Text="6 GHz" /></StackPanel></RadioButton>
+</StackPanel></Border>
+    </DockPanel>
+
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource Panel}" Padding="14,14,14,8">
+      <controls:SpectrumChart AccessPoints="{Binding Visible}" Band="{Binding Band}" ConnectedBssid="{Binding ConnectedBssid}" Selected="{Binding SelectedAccessPoint}"
+                              AutomationProperties.Name="Phổ sóng của các mạng xung quanh" AutomationProperties.HelpText="Danh sách bên dưới chứa cùng dữ liệu." />
+    </Border>
+
+    <Grid Grid.Row="3" Margin="0,8,0,0">
+      <DataGrid Style="{StaticResource Table}" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+                AutomationProperties.Name="Danh sách mạng Wi-Fi" PreviewKeyDown="OnTableKeyDown" MouseDoubleClick="OnRowDoubleClick">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Header="Mạng" SortMemberPath="Name" Width="*" MinWidth="164">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <StackPanel>
+                <DockPanel LastChildFill="False">
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource CellTitle}" FontWeight="SemiBold" />
+                  <Border Style="{StaticResource GoodChip}" Visibility="{Binding IsConnected, Converter={StaticResource Visible}}"><TextBlock Text="Đang dùng" Style="{StaticResource GoodChipText}" /></Border>
+                  <Border Style="{StaticResource Chip}" Visibility="{Binding IsSaved, Converter={StaticResource Visible}}"><TextBlock Text="Đã lưu" Style="{StaticResource ChipText}" /></Border>
+                </DockPanel>
+                <TextBlock Text="{Binding Bssid}" Style="{StaticResource CellNote}" />
+              </StackPanel>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Tín hiệu" SortMemberPath="RssiDbm" SortDirection="Descending" Width="140">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <StackPanel Orientation="Horizontal">
+                <ProgressBar Style="{StaticResource BandMeter}" Width="56" Value="{Binding SignalPercent, Mode=OneWay}" AutomationProperties.Name="Cường độ sóng" />
+                <TextBlock Text="{Binding RssiText}" Style="{StaticResource CellTitle}" Margin="10,0,0,0" />
+              </StackPanel>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Kênh và tần số" SortMemberPath="FrequencyMhz" Width="176">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <DockPanel>
+                <Ellipse Style="{StaticResource BandDot}" Margin="0,6,9,0" VerticalAlignment="Top" />
+                <StackPanel>
+                  <TextBlock Text="{Binding ChannelText}" Style="{StaticResource CellTitle}" />
+                  <TextBlock Text="{Binding FrequencyDetail}" Style="{StaticResource CellNote}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Bảo mật" SortMemberPath="SecurityText" Width="180">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <DockPanel>
+                <ui:SymbolIcon FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                  <ui:SymbolIcon.Style>
+                    <Style TargetType="ui:SymbolIcon">
+                      <Setter Property="Symbol" Value="LockClosed24" />
+                      <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsWeak}" Value="True">
+                          <Setter Property="Symbol" Value="Warning24" />
+                          <Setter Property="Foreground" Value="{DynamicResource W.Warn}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </ui:SymbolIcon.Style>
+                </ui:SymbolIcon>
+                <TextBlock Text="{Binding SecurityText}" Style="{StaticResource CellTitle}" />
+              </DockPanel>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <!-- Lần quét đầu tiên mất vài giây: giữ chỗ cho danh sách sắp hiện. -->
+      <ItemsControl Margin="0,34,0,0" Focusable="False" Visibility="{Binding IsLoading, Converter={StaticResource Visible}}" AutomationProperties.Name="Đang quét mạng">
+        <ItemsControl.ItemTemplate><DataTemplate>
+          <Border Height="56" BorderBrush="{DynamicResource W.Line}" BorderThickness="0,0,0,1">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0">
+              <Border Width="{Binding}" Height="12" CornerRadius="4" Background="{DynamicResource W.Track}" HorizontalAlignment="Left" />
+              <Border Width="112" Height="9" CornerRadius="4" Margin="0,8,0,0" Background="{DynamicResource W.Selected}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+        </DataTemplate></ItemsControl.ItemTemplate>
+        <sys:Double>140</sys:Double>
+        <sys:Double>190</sys:Double>
+        <sys:Double>120</sys:Double>
+        <sys:Double>165</sys:Double>
+      </ItemsControl>
+
+      <StackPanel MaxWidth="380" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}">
+        <TextBlock Style="{StaticResource Heading}" TextAlignment="Center" Text="Không có mạng nào để hiển thị" />
+        <TextBlock Style="{StaticResource Caption}" TextAlignment="Center" Margin="0,4,0,0" Text="Hãy lại gần router hơn hoặc bấm Quét lại." Visibility="{Binding IsFiltered, Converter={StaticResource Visible}, ConverterParameter=Not}" />
+        <TextBlock Style="{StaticResource Caption}" TextAlignment="Center" Margin="0,4,0,12" Text="Bộ lọc hoặc từ khóa đang ẩn hết các mạng." Visibility="{Binding IsFiltered, Converter={StaticResource Visible}}" />
+        <ui:Button Content="Xóa bộ lọc" HorizontalAlignment="Center" Command="{Binding ClearFiltersCommand}" Visibility="{Binding IsFiltered, Converter={StaticResource Visible}}" />
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="3" Grid.Column="1" Margin="16,16,0,0" Style="{StaticResource Panel}" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}, ConverterParameter=Not}">
+      <Grid>
+        <TextBlock Text="Chọn một mạng trên phổ sóng hoặc trong danh sách để xem chi tiết và kết nối." Style="{StaticResource Caption}"
+                   VerticalAlignment="Center" TextAlignment="Center" Visibility="{Binding Selected, Converter={StaticResource Visible}, ConverterParameter=Not}" />
+        <DockPanel Visibility="{Binding Selected, Converter={StaticResource Visible}}">
+          <DockPanel DockPanel.Dock="Top" DataContext="{Binding Selected}">
+            <controls:SignalGlyph Width="34" Height="34" Percent="{Binding SignalPercent, FallbackValue=0}" Margin="0,0,12,0" VerticalAlignment="Center" AutomationProperties.Name="Cường độ sóng" />
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" Style="{StaticResource Subject}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+              <TextBlock Text="{Binding ChannelText}" Style="{StaticResource CellNote}" Margin="0" />
+            </StackPanel>
+          </DockPanel>
+
+          <StackPanel DockPanel.Dock="Top" Margin="0,14,0,0">
+            <TextBlock Text="{Binding ConnectHint}" Style="{StaticResource Caption}" Margin="0,0,0,8" Visibility="{Binding ConnectHint, Converter={StaticResource Visible}}" />
+            <ui:Button Content="Mở Cài đặt Windows" HorizontalAlignment="Stretch" Command="{Binding OpenWindowsSettingsCommand}" Visibility="{Binding ConnectHint, Converter={StaticResource Visible}}" />
+            <Grid Visibility="{Binding ConnectHint, Converter={StaticResource Visible}, ConverterParameter=Not}">
+              <ui:Button Content="Kết nối" Appearance="Primary" HorizontalAlignment="Stretch" Command="{Binding ConnectCommand}"
+                         Visibility="{Binding Selected.IsConnected, Converter={StaticResource Visible}, ConverterParameter=Not, FallbackValue=Collapsed}" />
+              <ui:Button Content="Ngắt kết nối" HorizontalAlignment="Stretch" Command="{Binding DisconnectCommand}"
+                         Visibility="{Binding Selected.IsConnected, Converter={StaticResource Visible}, FallbackValue=Collapsed}" />
+            </Grid>
+            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" AutomationProperties.Name="Đang kết nối" Visibility="{Binding ConnectCommand.IsRunning, Converter={StaticResource Visible}}" />
+          </StackPanel>
+
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,-12,-8">
+            <StackPanel DataContext="{Binding Selected}" Margin="0,0,12,4">
+              <Border Background="{DynamicResource W.WarnTint}" CornerRadius="6" Padding="10,8" Margin="0,4,0,8" Visibility="{Binding IsWeak, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
+                <DockPanel>
+                  <ui:SymbolIcon Symbol="Warning24" Filled="True" FontSize="16" Foreground="{DynamicResource W.Warn}" Margin="0,1,8,0" VerticalAlignment="Top" />
+                  <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource W.Ink}" Text="Bảo mật yếu: người xung quanh có thể đọc trộm dữ liệu gửi qua mạng này." />
+                </DockPanel>
+              </Border>
+              <controls:TimeSeriesChart Style="{StaticResource BandChart}" Height="88" Values="{Binding History}" Capacity="40" Step="lần đo" Unit="dBm" Minimum="-100" Maximum="-20"
+                                        AutomationProperties.Name="Tín hiệu qua các lần đo gần đây" />
+              <Border Style="{StaticResource Rule}" Margin="0,8,0,0" />
+              <DockPanel Margin="0,6"><TextBlock Text="Tín hiệu" Style="{StaticResource Caption}" VerticalAlignment="Center" /><TextBlock Text="{Binding RssiText}" Style="{StaticResource Body}" FontSize="13.5" TextAlignment="Right" Margin="12,0,0,0" /></DockPanel><Border Style="{StaticResource Rule}" />
+              <DockPanel Margin="0,6"><TextBlock Text="Tần số" Style="{StaticResource Caption}" VerticalAlignment="Center" /><TextBlock Text="{Binding FrequencyDetail}" Style="{StaticResource Body}" FontSize="13.5" TextAlignment="Right" Margin="12,0,0,0" /></DockPanel><Border Style="{StaticResource Rule}" />
+              <DockPanel Margin="0,6"><TextBlock Text="Bảo mật" Style="{StaticResource Caption}" VerticalAlignment="Center" /><TextBlock Text="{Binding SecurityText}" Style="{StaticResource Body}" FontSize="13.5" TextAlignment="Right" Margin="12,0,0,0" /></DockPanel><Border Style="{StaticResource Rule}" />
+              <DockPanel Margin="0,6"><TextBlock Text="Chuẩn" Style="{StaticResource Caption}" VerticalAlignment="Center" /><TextBlock Text="{Binding Standard}" Style="{StaticResource Body}" FontSize="13.5" TextAlignment="Right" Margin="12,0,0,0" /></DockPanel><Border Style="{StaticResource Rule}" />
+              <DockPanel Margin="0,6"><TextBlock Text="BSSID" Style="{StaticResource Caption}" VerticalAlignment="Center" /><TextBlock Text="{Binding Bssid}" Style="{StaticResource Body}" FontSize="13.5" TextAlignment="Right" Margin="12,0,0,0" /></DockPanel><Border Style="{StaticResource Rule}" />
+              <DockPanel Margin="0,6"><TextBlock Text="Tải của router" Style="{StaticResource Caption}" VerticalAlignment="Center" /><TextBlock Text="{Binding LoadText}" Style="{StaticResource Body}" FontSize="13.5" TextAlignment="Right" Margin="12,0,0,0" /></DockPanel><Border Style="{StaticResource Rule}" />
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

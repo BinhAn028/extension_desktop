@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             xmlns:core="using:DeviceManager.Core"
+             xmlns:storage="using:DeviceManager.Core.Storage"
+             xmlns:local="using:DeviceManager.App"
+             x:Class="DeviceManager.App.Views.StorageView"
+             x:DataType="vm:StoragePage">
+  <StackPanel Spacing="12">
+    <Border Classes="panel">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="Phạm vi quét" AutomationProperties.HeadingLevel="2" />
+        <ItemsControl ItemsSource="{Binding Drives}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="core:DriveSpace">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock VerticalAlignment="Center">
+                  <Run Classes="label" Text="{Binding Name, Mode=OneWay}" /><Run Text="{Binding Label, Mode=OneWay}" />
+                  <Run Text="{Binding Total, Mode=OneWay, Converter={x:Static local:Converters.Bytes}, StringFormat=' tổng {0},'}" />
+                  <Run Text="{Binding Used, Mode=OneWay, Converter={x:Static local:Converters.Bytes}, StringFormat='đã dùng {0},'}" />
+                  <Run Text="{Binding Free, Mode=OneWay, Converter={x:Static local:Converters.Bytes}, StringFormat='còn trống {0}'}" />
+                </TextBlock>
+                <Button Grid.Column="1" Margin="8,4,0,4" Content="Thêm ổ này" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Thêm ổ {0}'}"
+                        Command="{Binding $parent[ItemsControl].((vm:StoragePage)DataContext).AddDriveCommand}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding Roots}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="label" Text="{Binding StringFormat='Sẽ quét: {0}'}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Margin="8,4,0,4" Content="Bỏ" CommandParameter="{Binding}" AutomationProperties.Name="{Binding StringFormat='Bỏ {0}'}"
+                        Command="{Binding $parent[ItemsControl].((vm:StoragePage)DataContext).RemoveRootCommand}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <WrapPanel>
+          <Button Content="Thêm thư mục…" Command="{Binding AddFoldersCommand}" />
+          <Button x:Name="ScanButton" Classes="primary" Content="Quét" Command="{Binding ScanCommand}" />
+        </WrapPanel>
+        <TextBlock Text="{Binding Progress}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+    </Border>
+
+    <StackPanel IsVisible="{Binding HasScan}" Spacing="12">
+      <TextBlock Classes="label" Text="{Binding Summary}" />
+      <Border Classes="warning" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding Warning}" /></Border>
+      <WrapPanel>
+        <ComboBox x:Name="ViewBox" ItemsSource="{Binding Views}" SelectedItem="{Binding View}" MinWidth="160" AutomationProperties.Name="Cách xem" />
+        <ComboBox ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" MinWidth="140" AutomationProperties.Name="Sắp xếp theo" />
+        <CheckBox Content="Tăng dần" IsChecked="{Binding Ascending}" Margin="0,0,12,8" />
+        <CheckBox Content="Chỉ tệp ở cấp này" IsChecked="{Binding FilesOnly}" Margin="0,0,12,8" />
+      </WrapPanel>
+      <WrapPanel>
+        <TextBox Text="{Binding Text}" PlaceholderText="Lọc theo tên hoặc đường dẫn" MinWidth="240" AutomationProperties.Name="Lọc theo tên hoặc đường dẫn" />
+        <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" MinWidth="160" AutomationProperties.Name="Loại nội dung" />
+        <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" MinWidth="160" AutomationProperties.Name="Kích thước" />
+        <TextBox Text="{Binding MinMiB}" PlaceholderText="Từ MiB" Width="100" IsVisible="{Binding IsCustomSize}" AutomationProperties.Name="Kích thước từ, MiB" />
+        <TextBox Text="{Binding MaxMiB}" PlaceholderText="Đến MiB" Width="100" IsVisible="{Binding IsCustomSize}" AutomationProperties.Name="Kích thước đến, MiB" />
+        <CalendarDatePicker SelectedDate="{Binding From}" PlaceholderText="Sửa từ ngày" Width="150" AutomationProperties.Name="Sửa từ ngày" />
+        <CalendarDatePicker SelectedDate="{Binding To}" PlaceholderText="Đến ngày" Width="150" AutomationProperties.Name="Sửa đến ngày" />
+      </WrapPanel>
+      <DockPanel>
+        <Button DockPanel.Dock="Left" Content="Lên một cấp" Command="{Binding GoUpCommand}" IsVisible="{Binding CanGoUp}" />
+        <TextBlock Classes="label" Text="{Binding Location}" VerticalAlignment="Center" />
+      </DockPanel>
+      <TextBlock Classes="muted" Text="{Binding TableText}" />
+      <StackPanel>
+      <Grid Classes="header" ColumnDefinitions="*,100,64,84,96">
+        <TextBlock Text="Tên" />
+        <TextBlock Grid.Column="1" Text="Kích thước" TextAlignment="Right" />
+        <TextBlock Grid.Column="2" Text="Tỷ lệ" TextAlignment="Right" />
+        <TextBlock Grid.Column="3" Text="Số tệp" TextAlignment="Right" />
+        <TextBlock Grid.Column="4" Text="Sửa gần nhất" TextAlignment="Right" />
+      </Grid>
+      <!-- Chiều cao cố định để danh sách chỉ dựng các dòng đang thấy -->
+      <ListBox x:Name="Table" Classes="table" Height="420" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" DoubleTapped="OnOpen" KeyDown="OnKey" AutomationProperties.Name="Kết quả quét">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="vm:StorageRowItem">
+            <Grid ColumnDefinitions="*,100,64,84,96" AutomationProperties.Name="{Binding Spoken}">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Classes="muted small" Text="{Binding Largest}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="label" Text="{Binding Size}" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Text="{Binding Share}" TextAlignment="Right" />
+              <TextBlock Grid.Column="3" Text="{Binding Count}" TextAlignment="Right" />
+              <TextBlock Grid.Column="4" Text="{Binding Modified}" TextAlignment="Right" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      </StackPanel>
+      <TextBlock Classes="muted small" Text="Tỷ lệ tính so với cấp đang xem." />
+      <TextBlock Text="{Binding SelectedText}" IsVisible="{Binding SelectedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <WrapPanel>
+        <Button Content="Mở mục này" Command="{Binding OpenRowCommand}" />
+        <Button Content="Xem vị trí" Command="{Binding ShowInFolderCommand}" />
+        <Button Content="Đưa vào đề xuất" Command="{Binding PickFileCommand}" />
+      </WrapPanel>
+      <Expander Header="Mục bị bỏ qua khi quét" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="8">
+          <ItemsControl ItemsSource="{Binding SkippedCounts}" />
+          <ListBox Classes="table" Height="220" ItemsSource="{Binding Skipped}" AutomationProperties.Name="Mục bị bỏ qua">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="storage:SkippedItem">
+                <Grid ColumnDefinitions="260,*"><TextBlock Text="{Binding ReasonText}" /><TextBlock Grid.Column="1" Text="{Binding Path}" /></Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

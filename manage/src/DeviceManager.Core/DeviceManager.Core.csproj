@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WifiCore>../../../wifi/src/WifiManager.Core</WifiCore>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DeviceManager.Tests" />
+    <!-- Dùng chung mã nguồn thay vì tham chiếu dự án, để build ở đây không ghi vào obj/ của dự án wifi.
+         Chỉ dùng phần đọc kết nối và tín hiệu (SRS mục 6). Không gọi phần cấu hình mạng hoặc mật khẩu. -->
+    <Compile Include="$(WifiCore)/**/*.cs" Exclude="$(WifiCore)/obj/**;$(WifiCore)/bin/**" LinkBase="Wifi" />
+  </ItemGroup>
+</Project>

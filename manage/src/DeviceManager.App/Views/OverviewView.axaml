@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:DeviceManager.App"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             x:Class="DeviceManager.App.Views.OverviewView"
+             x:DataType="vm:OverviewPage">
+  <StackPanel Spacing="12">
+    <TextBlock Text="{Binding DeviceText}" />
+    <Border Classes="warning" IsVisible="{Binding NeedsAuthorization}">
+      <TextBlock Text="Điện thoại chưa sẵn sàng. Mở khóa điện thoại, chấp nhận hộp thoại “Cho phép gỡ lỗi USB” rồi bấm Tìm điện thoại Android lần nữa. Device Manager không tự bật quyền này." />
+    </Border>
+    <Button Content="Tìm điện thoại Android" Command="{Binding Main.FindAndroidCommand}" IsVisible="{Binding NeedsAuthorization}" />
+    <TextBlock Classes="heading" Text="Bạn đang gặp chuyện gì?" AutomationProperties.HeadingLevel="2" />
+    <ItemsControl ItemsSource="{Binding Situations}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="vm:Situation">
+          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,8" CommandParameter="{Binding}"
+                  Command="{Binding $parent[ItemsControl].((vm:OverviewPage)DataContext).GoCommand}" AutomationProperties.Name="{Binding Text}">
+            <DockPanel local:PageColor.Of="{Binding Page}">
+              <Border Classes="tile page" DockPanel.Dock="Left" Margin="0,0,12,0">
+                <Path Classes="icon" Data="{Binding Page, Converter={x:Static local:Converters.Icon}, ConverterParameter=filled}" />
+              </Border>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{Binding Text}" />
+                <TextBlock Classes="muted" Text="{Binding Goal}" />
+              </StackPanel>
+            </DockPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Classes="muted" Text="Mọi số đo và lựa chọn chỉ nằm trong bộ nhớ, mất khi bạn kết thúc phiên hoặc đóng ứng dụng." />
+  </StackPanel>
+</UserControl>

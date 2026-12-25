@@ -1,0 +1,20 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DeviceRecovery.App.App"
+             Name="Device Recovery Manager"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <x:String x:Key="StringDatePickerDayText">ngày</x:String>
+      <x:String x:Key="StringDatePickerMonthText">tháng</x:String>
+      <x:String x:Key="StringDatePickerYearText">năm</x:String>
+      <x:String x:Key="StringTimePickerHourText">giờ</x:String>
+      <x:String x:Key="StringTimePickerMinuteText">phút</x:String>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <!-- Theme chung ở thư mục theme/, theo DESIGN.md. Ở đây chỉ để phần riêng của app. -->
+    <StyleInclude Source="/Theme.axaml" />
+    <Style Selector="ComboBox"><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+  </Application.Styles>
+</Application>

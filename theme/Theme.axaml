@@ -1,0 +1,386 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Theme chung cho các app Avalonia, theo DESIGN.md cùng thư mục. Mã màu W.* trùng với wifi/src/WifiManager.App/Themes.
+    Đừng thêm style cho TextBox vào đây: password có test cấm tham chiếu tới ô nhập chữ. Đổi màu ô nhập bằng khóa TextControl*.
+  -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+      <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+      <x:Double x:Key="TabItemHeaderFontSize">14</x:Double>
+      <x:Double x:Key="TabItemMinHeight">34</x:Double>
+      <x:Double x:Key="ToolTipContentThemeFontSize">12.5</x:Double>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="W.Chrome" Color="#E8EFFC" />
+          <SolidColorBrush x:Key="W.Surface" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="W.Panel" Color="#F8F9FA" />
+          <SolidColorBrush x:Key="W.Line" Color="#E3E5EA" />
+          <SolidColorBrush x:Key="W.LineStrong" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="W.Field" Color="#868C98" />
+          <SolidColorBrush x:Key="W.Accent" Color="#1D4ED8" />
+          <SolidColorBrush x:Key="W.AccentHover" Color="#1E40AF" />
+          <SolidColorBrush x:Key="W.AccentTint" Color="#E3ECFE" />
+          <SolidColorBrush x:Key="W.OnAccent" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="W.Ink" Color="#14161A" />
+          <SolidColorBrush x:Key="W.Ink2" Color="#596070" />
+          <SolidColorBrush x:Key="W.Hover" Color="#F3F4F7" />
+          <SolidColorBrush x:Key="W.Selected" Color="#E9EBEF" />
+          <SolidColorBrush x:Key="W.NavHover" Color="#D9E4FA" />
+          <SolidColorBrush x:Key="W.NavSelected" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="W.NavLine" Color="#C5D4F2" />
+          <SolidColorBrush x:Key="W.Track" Color="#E3E5EA" />
+          <SolidColorBrush x:Key="W.Thumb" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="W.Good" Color="#147A3D" />
+          <SolidColorBrush x:Key="W.GoodTint" Color="#E5F4EA" />
+          <SolidColorBrush x:Key="W.Warn" Color="#8F5A00" />
+          <SolidColorBrush x:Key="W.WarnTint" Color="#FCF1DC" />
+          <SolidColorBrush x:Key="W.Bad" Color="#BE2B2B" />
+          <SolidColorBrush x:Key="W.BadTint" Color="#FCEAEA" />
+          <!-- Khóa của Avalonia, để control có sẵn dùng chung bảng màu. -->
+          <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E9EBEF" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E3E5EA" />
+          <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#E3E5EA" />
+          <SolidColorBrush x:Key="ToggleButtonBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#E9EBEF" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#E3E5EA" />
+          <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#868C98" />
+          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#868C98" />
+          <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#868C98" />
+          <SolidColorBrush x:Key="DatePickerButtonBorderBrush" Color="#868C98" />
+          <SolidColorBrush x:Key="TimePickerButtonBorderBrush" Color="#868C98" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#F3F4F7" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#E3ECFE" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#E3ECFE" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#E3ECFE" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#E3ECFE" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#E3ECFE" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#E3ECFE" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#F8F9FA" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#F3F4F7" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#E9EBEF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#E3E5EA" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#C9CDD5" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#E3E5EA" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="W.Chrome" Color="#0F1420" />
+          <SolidColorBrush x:Key="W.Surface" Color="#1A1C20" />
+          <SolidColorBrush x:Key="W.Panel" Color="#202328" />
+          <SolidColorBrush x:Key="W.Line" Color="#2D3037" />
+          <SolidColorBrush x:Key="W.LineStrong" Color="#444954" />
+          <SolidColorBrush x:Key="W.Field" Color="#747A88" />
+          <SolidColorBrush x:Key="W.Accent" Color="#82AEFF" />
+          <SolidColorBrush x:Key="W.AccentHover" Color="#A6C6FF" />
+          <SolidColorBrush x:Key="W.AccentTint" Color="#1D2B4A" />
+          <SolidColorBrush x:Key="W.OnAccent" Color="#0E1116" />
+          <SolidColorBrush x:Key="W.Ink" Color="#F2F3F5" />
+          <SolidColorBrush x:Key="W.Ink2" Color="#A3A9B6" />
+          <SolidColorBrush x:Key="W.Hover" Color="#22252A" />
+          <SolidColorBrush x:Key="W.Selected" Color="#2C3037" />
+          <SolidColorBrush x:Key="W.NavHover" Color="#1A2236" />
+          <SolidColorBrush x:Key="W.NavSelected" Color="#1D2B4A" />
+          <SolidColorBrush x:Key="W.NavLine" Color="#34456E" />
+          <SolidColorBrush x:Key="W.Track" Color="#31353D" />
+          <SolidColorBrush x:Key="W.Thumb" Color="#3A3F48" />
+          <SolidColorBrush x:Key="W.Good" Color="#5CC98A" />
+          <SolidColorBrush x:Key="W.GoodTint" Color="#1C3326" />
+          <SolidColorBrush x:Key="W.Warn" Color="#E5B454" />
+          <SolidColorBrush x:Key="W.WarnTint" Color="#382D18" />
+          <SolidColorBrush x:Key="W.Bad" Color="#F28B82" />
+          <SolidColorBrush x:Key="W.BadTint" Color="#3D2222" />
+          <!-- Khóa của Avalonia, để control có sẵn dùng chung bảng màu. -->
+          <SolidColorBrush x:Key="ButtonBackground" Color="#1A1C20" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#2C3037" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#31353D" />
+          <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1A1C20" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#444954" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#444954" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#444954" />
+          <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#2D3037" />
+          <SolidColorBrush x:Key="ToggleButtonBackground" Color="#1A1C20" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#2C3037" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#31353D" />
+          <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#444954" />
+          <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#444954" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#747A88" />
+          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#747A88" />
+          <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#747A88" />
+          <SolidColorBrush x:Key="DatePickerButtonBorderBrush" Color="#747A88" />
+          <SolidColorBrush x:Key="TimePickerButtonBorderBrush" Color="#747A88" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#444954" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#22252A" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#1D2B4A" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#1D2B4A" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#1D2B4A" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#1D2B4A" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#1D2B4A" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#1D2B4A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#202328" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#22252A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#2C3037" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#2D3037" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#444954" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#444954" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#1A1C20" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#2D3037" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Accent ở đây trùng với W.Accent. ChromeWhite là màu chữ và dấu tích nằm trên màu nhấn, nên ở nền tối nó phải tối. -->
+  <FluentTheme>
+    <FluentTheme.Palettes>
+      <ColorPaletteResources x:Key="Light"
+        Accent="#1D4ED8" RegionColor="#FFFFFF" BaseHigh="#14161A" BaseMediumHigh="#596070" BaseMedium="#596070" BaseMediumLow="#9AA0AB"
+        BaseLow="#E3E5EA" AltHigh="#FFFFFF" AltMediumHigh="#FFFFFF" AltMedium="#FFFFFF" AltMediumLow="#FFFFFF" AltLow="#FFFFFF"
+        ChromeHigh="#C9CDD5" ChromeMedium="#F8F9FA" ChromeMediumLow="#FFFFFF" ChromeLow="#E8EFFC" ChromeDisabledHigh="#E3E5EA" ChromeDisabledLow="#9AA0AB"
+        ChromeWhite="#FFFFFF" ListLow="#F3F4F7" ListMedium="#E9EBEF" ErrorText="#BE2B2B" />
+      <ColorPaletteResources x:Key="Dark"
+        Accent="#82AEFF" RegionColor="#1A1C20" BaseHigh="#F2F3F5" BaseMediumHigh="#A3A9B6" BaseMedium="#A3A9B6" BaseMediumLow="#666C78"
+        BaseLow="#31353D" AltHigh="#1A1C20" AltMediumHigh="#1A1C20" AltMedium="#1A1C20" AltMediumLow="#1A1C20" AltLow="#1A1C20"
+        ChromeHigh="#444954" ChromeMedium="#202328" ChromeMediumLow="#202328" ChromeLow="#0F1420" ChromeDisabledHigh="#31353D" ChromeDisabledLow="#666C78"
+        ChromeWhite="#0E1116" ListLow="#22252A" ListMedium="#2C3037" ErrorText="#F28B82" />
+    </FluentTheme.Palettes>
+  </FluentTheme>
+
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, $Default" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource W.Chrome}" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+  </Style>
+
+  <!-- Chữ: 24 tên trang, 16 tên mục, 14 nội dung, 12.5 chú thích. -->
+  <Style Selector="TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="LineHeight" Value="21" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI, $Default" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="LineHeight" Value="32" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="LineHeight" Value="23" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.label"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource W.Ink2}" /></Style>
+  <Style Selector="TextBlock.small">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LineHeight" Value="18" />
+  </Style>
+
+  <!-- Khung nội dung nổi trên nền chrome. -->
+  <Style Selector="Border.surface">
+    <Setter Property="Background" Value="{DynamicResource W.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{DynamicResource W.Panel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.warning, Border.note">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+  </Style>
+  <Style Selector="Border.warning"><Setter Property="Background" Value="{DynamicResource W.WarnTint}" /></Style>
+  <Style Selector="Border.chip">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="7,1,7,2" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+  </Style>
+  <Style Selector="Border.chip.warn"><Setter Property="Background" Value="{DynamicResource W.WarnTint}" /></Style>
+  <Style Selector="Border.chip.warn TextBlock"><Setter Property="Foreground" Value="{DynamicResource W.Warn}" /></Style>
+
+  <Style Selector="Button, ToggleButton">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="14,6" />
+  </Style>
+  <Style Selector="Button"><Setter Property="Margin" Value="0,0,8,8" /></Style>
+  <!-- Nút nằm bên trong ô chọn ngày giờ không theo kích thước của nút thường. -->
+  <Style Selector="DatePicker /template/ Button, TimePicker /template/ Button, CalendarDatePicker /template/ Button">
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="CalendarDatePicker /template/ Button"><Setter Property="Margin" Value="0,0,8,0" /></Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource W.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource W.OnAccent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource W.AccentHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.AccentHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource W.OnAccent}" />
+  </Style>
+  <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource W.Track}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Track}" />
+  </Style>
+  <Style Selector="ComboBox, CalendarDatePicker, DatePicker, TimePicker"><Setter Property="MinHeight" Value="36" /></Style>
+  <!-- 32 là chiều cao ô chứa dấu chọn của Avalonia; khác đi thì dấu và chữ lệch nhau. -->
+  <Style Selector="RadioButton, CheckBox"><Setter Property="MinHeight" Value="32" /></Style>
+  <Style Selector="Expander /template/ ToggleButton">
+    <Setter Property="Padding" Value="14,0,0,0" />
+    <Setter Property="MinHeight" Value="44" />
+  </Style>
+
+  <!-- Thẻ chọn một: thẻ đang mở có nền, không có gạch chân. -->
+  <Style Selector="TabItem">
+    <Setter Property="Padding" Value="14,4" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="TabItem:selected">
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TabItem:selected /template/ Border#PART_SelectedPipe"><Setter Property="IsVisible" Value="False" /></Style>
+
+  <!-- Bảng: các dòng ngăn bằng đường mảnh, số thẳng cột và không xuống dòng. -->
+  <Style Selector="ListBox.table">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="0,1" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem">
+    <Setter Property="Padding" Value="12,7" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="ListBox.table TextBlock">
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="FontFeatures" Value="tnum" />
+  </Style>
+  <Style Selector="Grid.header"><Setter Property="Margin" Value="12,0,12,6" /></Style>
+  <Style Selector="Grid.header TextBlock">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+  </Style>
+  <Style Selector="Border.row">
+    <Setter Property="Padding" Value="0,8" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <!-- Menu bên trái, cùng kích thước và trạng thái với wifi. Thêm lớp compact để chỉ còn biểu tượng. -->
+  <Style Selector="ListBox.menu">
+    <Setter Property="Width" Value="232" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ListBox.menu.compact">
+    <Setter Property="Width" Value="52" />
+  </Style>
+  <Style Selector="ListBox.menu ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.menu ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.menu ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <!-- Khối nền của khung: thanh trên, từng nhóm menu, nút cuối menu -->
+  <Style Selector="Border.block, Border.slice">
+    <Setter Property="Background" Value="{DynamicResource W.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+  </Style>
+  <Style Selector="Border.block">
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="5" />
+  </Style>
+  <!-- Lát phủ lên nhau 1px để không hở đường nối khi phóng chữ lẻ -->
+  <Style Selector="Border.slice">
+    <Setter Property="BorderThickness" Value="1,0" />
+    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="Margin" Value="0,0,0,-1" />
+  </Style>
+  <Style Selector="Border.slice.first">
+    <Setter Property="BorderThickness" Value="1,1,1,0" />
+    <Setter Property="CornerRadius" Value="10,10,0,0" />
+    <Setter Property="Padding" Value="5,5,5,0" />
+  </Style>
+  <Style Selector="Border.slice.last">
+    <Setter Property="BorderThickness" Value="1,0,1,1" />
+    <Setter Property="CornerRadius" Value="0,0,10,10" />
+    <Setter Property="Padding" Value="5,0,5,5" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="Border.slice.first.last">
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="5" />
+  </Style>
+  <Style Selector="Border.group">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="8,4,8,4" />
+  </Style>
+  <Style Selector="Border.group.named"><Setter Property="IsVisible" Value="True" /></Style>
+  <Style Selector="Border.item">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.item:pointerover">
+    <Setter Property="Background" Value="{DynamicResource W.Hover}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected Border.item">
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected TextBlock.title-line">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="ListBox.menu.compact Border.item">
+    <Setter Property="Padding" Value="4,3" />
+  </Style>
+  <Style Selector="ListBox.menu.compact Border.group, ListBox.menu.compact StackPanel.text">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <!-- Ô nền của biểu tượng; bản đậm cho mục đang chọn -->
+  <Style Selector="Border.tile">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+  </Style>
+  <Style Selector="Border.tile.strong, ListBoxItem:selected Border.tile">
+    <Setter Property="Background" Value="{DynamicResource W.Accent}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource W.OnAccent}" />
+  </Style>
+  <Style Selector="Path.icon">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Stretch" Value="None" />
+    <Setter Property="Fill" Value="{Binding $self.(TextElement.Foreground)}" />
+  </Style>
+  <Style Selector="ListBoxItem Path.filled, ListBoxItem:selected Path.regular"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="ListBoxItem:selected Path.filled"><Setter Property="IsVisible" Value="True" /></Style>
+</Styles>

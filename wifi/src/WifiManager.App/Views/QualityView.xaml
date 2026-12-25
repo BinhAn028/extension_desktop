@@ -1,0 +1,94 @@
+<UserControl x:Class="WifiManager.App.Views.QualityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:core="clr-namespace:WifiManager.Core;assembly=WifiManager.Core"
+             xmlns:controls="clr-namespace:WifiManager.App.Controls"
+             xmlns:services="clr-namespace:WifiManager.App.Services">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+    <Grid>
+      <StackPanel MaxWidth="380" VerticalAlignment="Center" Visibility="{Binding IsConnected, Converter={StaticResource Visible}, ConverterParameter=Not}">
+        <controls:SignalGlyph Width="56" Height="56" Percent="0" HorizontalAlignment="Center" />
+        <TextBlock Text="Chưa kết nối Wi-Fi" Style="{StaticResource Heading}" TextAlignment="Center" Margin="0,12,0,0" />
+        <TextBlock Text="Kết nối một mạng ở trang Mạng xung quanh, rồi quay lại đây để đo tín hiệu, độ trễ và mất gói." Style="{StaticResource Caption}" TextAlignment="Center" Margin="0,4,0,0" />
+      </StackPanel>
+
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-16,0" Padding="0,0,16,0" Visibility="{Binding IsConnected, Converter={StaticResource Visible}}">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,20">
+            <ui:SymbolIcon FontSize="44" Margin="0,0,16,0" VerticalAlignment="Center">
+              <ui:SymbolIcon.Style>
+                <Style TargetType="ui:SymbolIcon">
+                  <Setter Property="Filled" Value="True" />
+                  <Setter Property="Symbol" Value="CheckmarkCircle24" />
+                  <Setter Property="Foreground" Value="{DynamicResource W.Good}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Overall}" Value="{x:Static core:Grade.Fair}"><Setter Property="Symbol" Value="Warning24" /><Setter Property="Foreground" Value="{DynamicResource W.Warn}" /></DataTrigger>
+                    <DataTrigger Binding="{Binding Overall}" Value="{x:Static core:Grade.Poor}"><Setter Property="Symbol" Value="ErrorCircle24" /><Setter Property="Foreground" Value="{DynamicResource W.Bad}" /></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ui:SymbolIcon.Style>
+            </ui:SymbolIcon>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource Subject}" FontSize="20"><Run Text="{Binding OverallText, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Network, Mode=OneWay}" FontWeight="Normal" Foreground="{DynamicResource W.Ink2}" FontSize="14" /></TextBlock>
+              <TextBlock Text="{Binding Reason}" Style="{StaticResource Body}" MaxWidth="760" HorizontalAlignment="Left" />
+            </StackPanel>
+          </DockPanel>
+
+          <Border Style="{StaticResource Panel}" Padding="0">
+            <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="18,14">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" />
+                    <TextBlock Text="{Binding Value}" Style="{StaticResource Subject}" FontSize="22" Margin="0,2,0,8" />
+                    <controls:GradeScale Height="5" Grade="{Binding Grade}">
+                      <controls:GradeScale.Style>
+                        <Style TargetType="controls:GradeScale"><Style.Triggers><DataTrigger Binding="{Binding Grade}" Value="{x:Null}"><Setter Property="Visibility" Value="Hidden" /></DataTrigger></Style.Triggers></Style>
+                      </controls:GradeScale.Style>
+                    </controls:GradeScale>
+                    <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+
+          <Grid Margin="0,24,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="3*" />
+              <ColumnDefinition Width="32" />
+              <ColumnDefinition Width="2*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="Tín hiệu (dBm)" Style="{StaticResource Heading}" FontSize="16" Margin="0,0,0,8" />
+              <controls:TimeSeriesChart Height="158" Values="{Binding SignalValues}" Style="{StaticResource BandChart}" Unit="dBm" Minimum="-100" Maximum="-20" AutomationProperties.Name="Tín hiệu theo thời gian" />
+              <TextBlock Text="Độ trễ tới router (ms)" Style="{StaticResource Heading}" FontSize="16" Margin="0,24,0,8" />
+              <controls:TimeSeriesChart Height="158" Values="{Binding LatencyValues}" Style="{StaticResource BandChart}" Unit="ms" Minimum="0" Maximum="20" AutomationProperties.Name="Độ trễ theo thời gian" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Nhận xét và đề xuất" Style="{StaticResource Heading}" FontSize="16" Margin="0,0,0,4" />
+              <ItemsControl ItemsSource="{Binding Findings}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource W.Line}" BorderThickness="0,0,0,1" Padding="0,11">
+                      <DockPanel>
+                        <ui:SymbolIcon Style="{StaticResource GradeIcon}" FontSize="19" Margin="0,1,12,0" VerticalAlignment="Top" />
+                        <StackPanel>
+                          <TextBlock Style="{StaticResource Heading}"><Run Text="{Binding Title, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding GradeText, Mode=OneWay}" /></TextBlock>
+                          <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="0,1,0,0" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>

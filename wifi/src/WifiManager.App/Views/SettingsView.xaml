@@ -1,0 +1,73 @@
+<UserControl x:Class="WifiManager.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:core="clr-namespace:WifiManager.Core;assembly=WifiManager.Core"
+             xmlns:controls="clr-namespace:WifiManager.App.Controls"
+             xmlns:services="clr-namespace:WifiManager.App.Services"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <UserControl.Resources>
+    <!-- Hình thu nhỏ dùng màu cố định vì nó minh họa chính giao diện sáng và tối. -->
+    <Style x:Key="ThemeTile" TargetType="RadioButton">
+      <Setter Property="Margin" Value="0,0,16,0" />
+      <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <StackPanel Background="Transparent">
+              <Border x:Name="Ring" CornerRadius="9" Padding="3" BorderThickness="2" BorderBrush="{DynamicResource W.Line}"><ContentPresenter /></Border>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                <ui:SymbolIcon x:Name="Check" Symbol="CheckmarkCircle24" Filled="True" FontSize="16" Margin="0,0,6,0" Visibility="Collapsed" />
+                <TextBlock x:Name="Label" Text="{TemplateBinding Tag}" FontSize="13.5" />
+              </StackPanel>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource W.LineStrong}" /></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource W.Accent}" />
+                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+      <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
+
+      <TextBlock Text="Giao diện" Style="{StaticResource Heading}" FontSize="16" Margin="0,0,0,12" />
+      <StackPanel Orientation="Horizontal">
+        <RadioButton Style="{StaticResource ThemeTile}" GroupName="Theme" Tag="Theo Windows" AutomationProperties.Name="Theo Windows" IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter={x:Static services:AppTheme.System}}"><StackPanel Orientation="Horizontal"><Border Width="74" Height="84" CornerRadius="5,5,5,5" Background="#F1F2F5" ClipToBounds="True"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="26*" /><ColumnDefinition Width="74*" /></Grid.ColumnDefinitions><StackPanel Margin="7,12,5,0"><Border Height="5" CornerRadius="2" Background="#14161A" /><Border Height="5" CornerRadius="2" Margin="0,6,0,0" Background="#C9CDD5" /><Border Height="5" CornerRadius="2" Margin="0,6,0,0" Background="#C9CDD5" /></StackPanel><Border Grid.Column="1" Margin="0,8,0,0" CornerRadius="5,0,0,0" Background="#FFFFFF"><Path Margin="8,14,8,10" Stretch="Fill" Stroke="#12A0C4" StrokeThickness="1.5" Data="M0,20 C4,20 4,2 9,2 L15,2 C20,2 20,20 24,20 M18,20 C22,20 22,9 27,9 L37,9 C42,9 42,20 46,20" /></Border></Grid></Border><Border Width="74" Height="84" CornerRadius="5,5,5,5" Background="#111215" ClipToBounds="True"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="26*" /><ColumnDefinition Width="74*" /></Grid.ColumnDefinitions><StackPanel Margin="7,12,5,0"><Border Height="5" CornerRadius="2" Background="#F2F3F5" /><Border Height="5" CornerRadius="2" Margin="0,6,0,0" Background="#444954" /><Border Height="5" CornerRadius="2" Margin="0,6,0,0" Background="#444954" /></StackPanel><Border Grid.Column="1" Margin="0,8,0,0" CornerRadius="5,0,0,0" Background="#1A1C20"><Path Margin="8,14,8,10" Stretch="Fill" Stroke="#36ACD0" StrokeThickness="1.5" Data="M0,20 C4,20 4,2 9,2 L15,2 C20,2 20,20 24,20 M18,20 C22,20 22,9 27,9 L37,9 C42,9 42,20 46,20" /></Border></Grid></Border></StackPanel></RadioButton>
+        <RadioButton Style="{StaticResource ThemeTile}" GroupName="Theme" Tag="Sáng" AutomationProperties.Name="Sáng" IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter={x:Static services:AppTheme.Light}}"><Border Width="148" Height="84" CornerRadius="5,5,5,5" Background="#F1F2F5" ClipToBounds="True"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="26*" /><ColumnDefinition Width="74*" /></Grid.ColumnDefinitions><StackPanel Margin="7,12,5,0"><Border Height="5" CornerRadius="2" Background="#14161A" /><Border Height="5" CornerRadius="2" Margin="0,6,0,0" Background="#C9CDD5" /><Border Height="5" CornerRadius="2" Margin="0,6,0,0" Background="#C9CDD5" /></StackPanel><Border Grid.Column="1" Margin="0,8,0,0" CornerRadius="5,0,0,0" Background="#FFFFFF"><Path Margin="8,14,8,10" Stretch="Fill" Stroke="#12A0C4" StrokeThickness="1.5" Data="M0,20 C4,20 4,2 9,2 L15,2 C20,2 20,20 24,20 M18,20 C22,20 22,9 27,9 L37,9 C42,9 42,20 46,20" /></Border></Grid></Border></RadioButton>
+        <RadioButton Style="{StaticResource ThemeTile}" GroupName="Theme" Tag="Tối" AutomationProperties.Name="Tối" IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter={x:Static services:AppTheme.Dark}}"><Border Width="148" Height="84" CornerRadius="5,5,5,5" Background="#111215" ClipToBounds="True"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="26*" /><ColumnDefinition Width="74*" /></Grid.ColumnDefinitions><StackPanel Margin="7,12,5,0"><Border Height="5" CornerRadius="2" Background="#F2F3F5" /><Border Height="5" CornerRadius="2" Margin="0,6,0,0" Background="#444954" /><Border Height="5" CornerRadius="2" Margin="0,6,0,0" Background="#444954" /></StackPanel><Border Grid.Column="1" Margin="0,8,0,0" CornerRadius="5,0,0,0" Background="#1A1C20"><Path Margin="8,14,8,10" Stretch="Fill" Stroke="#36ACD0" StrokeThickness="1.5" Data="M0,20 C4,20 4,2 9,2 L15,2 C20,2 20,20 24,20 M18,20 C22,20 22,9 27,9 L37,9 C42,9 42,20 46,20" /></Border></Grid></Border></RadioButton>
+      </StackPanel>
+
+      <TextBlock Text="Đo đạc" Style="{StaticResource Heading}" FontSize="16" Margin="0,32,0,12" />
+      <Border Style="{StaticResource Panel}" Padding="0">
+        <StackPanel>
+          <DockPanel Margin="18,16"><ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Foreground="{DynamicResource W.Ink2}" Margin="0,0,16,0" VerticalAlignment="Center" />
+          <ContentControl DockPanel.Dock="Right" Focusable="False" Margin="24,0,0,0" VerticalAlignment="Center"><ComboBox Width="160" SelectedValuePath="Tag" SelectedValue="{Binding DataContext.AutoScanSeconds, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" AutomationProperties.Name="Tự động quét">
+            <ComboBoxItem Content="Tắt"><ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag></ComboBoxItem>
+            <ComboBoxItem Content="Mỗi 15 giây"><ComboBoxItem.Tag><sys:Int32>15</sys:Int32></ComboBoxItem.Tag></ComboBoxItem>
+            <ComboBoxItem Content="Mỗi 30 giây"><ComboBoxItem.Tag><sys:Int32>30</sys:Int32></ComboBoxItem.Tag></ComboBoxItem>
+            <ComboBoxItem Content="Mỗi phút"><ComboBoxItem.Tag><sys:Int32>60</sys:Int32></ComboBoxItem.Tag></ComboBoxItem>
+          </ComboBox></ContentControl>
+          <StackPanel VerticalAlignment="Center"><TextBlock Text="Tự động quét" Style="{StaticResource Heading}" /><TextBlock Text="Quét liên tục có thể làm mạng chậm đi trong chốc lát. Ứng dụng ngừng tự quét khi thu nhỏ hoặc khi đang đo chất lượng." Style="{StaticResource Caption}" Margin="0,1,0,0" /></StackPanel></DockPanel>
+          <Border Style="{StaticResource Rule}" />
+          <DockPanel Margin="18,16"><ui:SymbolIcon Symbol="Timer24" FontSize="20" Foreground="{DynamicResource W.Ink2}" Margin="0,0,16,0" VerticalAlignment="Center" />
+          <ContentControl DockPanel.Dock="Right" Focusable="False" Margin="24,0,0,0" VerticalAlignment="Center"><ui:ToggleSwitch IsChecked="{Binding DataContext.MeasureLatency, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" OnContent="Bật" OffContent="Tắt" AutomationProperties.Name="Đo độ trễ tới router" /></ContentControl>
+          <StackPanel VerticalAlignment="Center"><TextBlock Text="Đo độ trễ tới router" Style="{StaticResource Heading}" /><TextBlock Text="Khi mở trang Chất lượng kết nối, ứng dụng ping router mỗi giây. Gói tin không ra khỏi mạng nội bộ." Style="{StaticResource Caption}" Margin="0,1,0,0" /></StackPanel></DockPanel>
+        </StackPanel>
+      </Border>
+
+      <DockPanel Margin="0,20,0,0">
+        <ui:SymbolIcon Symbol="ShieldCheckmark24" FontSize="20" Foreground="{DynamicResource W.Ink2}" Margin="0,0,12,0" VerticalAlignment="Top" />
+        <TextBlock Style="{StaticResource Caption}" Text="Ứng dụng hoạt động hoàn toàn trên máy này: không gửi dữ liệu ra Internet, không lưu mật khẩu hay kết quả quét." />
+      </DockPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

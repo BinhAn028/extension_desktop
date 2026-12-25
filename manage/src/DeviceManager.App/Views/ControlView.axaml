@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             xmlns:android="using:DeviceManager.Core.Android"
+             x:Class="DeviceManager.App.Views.ControlView"
+             x:DataType="vm:ControlPage">
+  <StackPanel Spacing="12">
+    <TextBlock Text="{Binding PairText}" />
+    <Button Content="Tìm điện thoại Android" Command="{Binding Main.FindAndroidCommand}" />
+    <Border Classes="panel">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="Công cụ cần có" AutomationProperties.HeadingLevel="2" />
+        <TextBlock Text="{Binding ToolText}" />
+        <WrapPanel>
+          <Button Content="Chọn tệp scrcpy…" Command="{Binding ChooseScrcpyCommand}" />
+          <Button Content="Chọn tệp adb…" Command="{Binding ChooseAdbCommand}" />
+        </WrapPanel>
+        <TextBlock Classes="muted" Text="Khi tìm điện thoại, adb chạy một dịch vụ nền trên máy tính và vẫn chạy sau khi đóng Device Manager, vì công cụ khác có thể đang dùng chung." />
+      </StackPanel>
+    </Border>
+    <Border Classes="panel" IsVisible="{Binding IsAndroid}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="Phiên điều khiển (thử nghiệm)" AutomationProperties.HeadingLevel="2" />
+        <TextBlock Classes="muted" Text="scrcpy mở trong cửa sổ riêng. Device Manager không ghi hình, không thu phím và không tự đồng bộ clipboard." />
+        <CheckBox Content="Chỉ xem, không gửi chuột và bàn phím" IsChecked="{Binding ViewOnly}" />
+        <WrapPanel>
+          <Button x:Name="StartControl" Classes="primary" Content="Mở phiên" Command="{Binding StartCommand}" />
+          <Button Content="Dừng phiên" Command="{Binding StopCommand}" />
+        </WrapPanel>
+        <TextBlock Classes="label" Text="{Binding Status}" AutomationProperties.LiveSetting="Assertive" />
+      </StackPanel>
+    </Border>
+    <Border Classes="panel" IsVisible="{Binding IsAndroid}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="Đo một tác vụ" AutomationProperties.HeadingLevel="2" />
+        <TextBox Text="{Binding TaskName}" MaxLength="100" AutomationProperties.Name="Tên tác vụ" />
+        <WrapPanel>
+          <Button Content="Bắt đầu đo" Command="{Binding BeginTaskCommand}" />
+          <Button Content="Kết thúc đo" Command="{Binding FinishTaskCommand}" />
+        </WrapPanel>
+        <TextBlock Text="{Binding RecordingText}" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock Classes="muted" Text="Đo cả khi không mở phiên điều khiển. Phản chiếu màn hình cũng tốn CPU của điện thoại, nên hãy lặp lại tác vụ khi không phản chiếu để đối chiếu." />
+        <ItemsControl ItemsSource="{Binding Reports}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="android:TaskReport">
+              <StackPanel Margin="0,8"><TextBlock Classes="label" Text="{Binding Name}" /><TextBlock Text="{Binding Text}" /></StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+    <Border Classes="panel">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="heading" Text="Khả năng theo cặp máy" AutomationProperties.HeadingLevel="2" />
+        <ItemsControl ItemsSource="{Binding Pairs}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:PairInfo">
+              <Grid ColumnDefinitions="220,*" Margin="0,4">
+                <TextBlock Classes="label" Text="{Binding Pair}" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0"><TextBlock Text="{Binding Status}" /><TextBlock Classes="muted" Text="{Binding Detail}" /></StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

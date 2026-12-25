@@ -1,0 +1,403 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:app="clr-namespace:WifiManager.App"
+                    xmlns:controls="clr-namespace:WifiManager.App.Controls"
+                    xmlns:core="clr-namespace:WifiManager.Core;assembly=WifiManager.Core"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+  <app:VisibleConverter x:Key="Visible" />
+  <app:EqualsConverter x:Key="Equals" />
+
+  <!-- Chữ: 24 tên trang, 18 tên đối tượng, 14 nội dung, 12.5 chú thích. -->
+  <Style x:Key="Body" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="PageTitle" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Subject" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+  </Style>
+  <Style x:Key="CellTitle" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style x:Key="CellNote" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="Margin" Value="0,1,0,0" />
+  </Style>
+
+  <Style x:Key="Panel" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource W.Panel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style x:Key="Rule" TargetType="Border">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource W.Line}" />
+  </Style>
+  <Style x:Key="Chip" TargetType="Border">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="6,1,6,2" />
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+  </Style>
+  <Style x:Key="GoodChip" TargetType="Border" BasedOn="{StaticResource Chip}">
+    <Setter Property="Background" Value="{DynamicResource W.GoodTint}" />
+  </Style>
+  <Style x:Key="ChipText" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <Style x:Key="GoodChipText" TargetType="TextBlock" BasedOn="{StaticResource ChipText}">
+    <Setter Property="Foreground" Value="{DynamicResource W.Good}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style x:Key="FocusRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Stroke="{DynamicResource W.Accent}" StrokeThickness="2" RadiusX="7" RadiusY="7" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Màu băng tần: chấm, thanh tín hiệu và đường biểu đồ dùng chung một quy tắc. DataContext phải có thuộc tính Band. -->
+  <Style x:Key="BandDot" TargetType="Ellipse">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Fill" Value="{DynamicResource W.Band24}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Band}" Value="{x:Static core:WifiBand.Band5}"><Setter Property="Fill" Value="{DynamicResource W.Band5}" /></DataTrigger>
+      <DataTrigger Binding="{Binding Band}" Value="{x:Static core:WifiBand.Band6}"><Setter Property="Fill" Value="{DynamicResource W.Band6}" /></DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="BandChart" TargetType="controls:TimeSeriesChart">
+    <Setter Property="Stroke" Value="{DynamicResource W.Band24}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Band}" Value="{x:Static core:WifiBand.Band5}"><Setter Property="Stroke" Value="{DynamicResource W.Band5}" /></DataTrigger>
+      <DataTrigger Binding="{Binding Band}" Value="{x:Static core:WifiBand.Band6}"><Setter Property="Stroke" Value="{DynamicResource W.Band6}" /></DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Meter" TargetType="ProgressBar">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="Maximum" Value="100" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource W.Track}" />
+            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3" Background="{TemplateBinding Foreground}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="BandMeter" TargetType="ProgressBar" BasedOn="{StaticResource Meter}">
+    <Setter Property="Foreground" Value="{DynamicResource W.Band24}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Band}" Value="{x:Static core:WifiBand.Band5}"><Setter Property="Foreground" Value="{DynamicResource W.Band5}" /></DataTrigger>
+      <DataTrigger Binding="{Binding Band}" Value="{x:Static core:WifiBand.Band6}"><Setter Property="Foreground" Value="{DynamicResource W.Band6}" /></DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Nhóm nút chọn một: nền chìm, lựa chọn nổi lên. -->
+  <Style x:Key="SegmentGroup" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Segment" TargetType="RadioButton">
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Root" MinHeight="30" Padding="14,4" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.Thumb}" />
+              <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource W.LineStrong}" />
+              <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Mục trong menu. Cùng khung cho trang (ListBoxItem) và nút (Button) để chúng thẳng hàng. -->
+  <Style x:Key="MenuFrame" TargetType="Border">
+    <Setter Property="Height" Value="42" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style x:Key="WideOnly" TargetType="FrameworkElement">
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="NavigationItem" TargetType="ListBoxItem">
+    <Setter Property="DockPanel.Dock" Value="Top" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+    <Setter Property="AutomationProperties.HelpText" Value="{Binding Badge}" />
+    <Setter Property="ToolTipService.Placement" Value="Right" />
+    <Setter Property="ToolTip">
+      <Setter.Value>
+        <TextBlock><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Shortcut, Mode=OneWay}" /></TextBlock>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Root" Style="{StaticResource MenuFrame}"><ContentPresenter VerticalAlignment="Center" /></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.NavHover}" />
+              <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.NavSelected}" />
+              <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource W.NavLine}" />
+              <Setter Property="Foreground" Value="{DynamicResource W.Accent}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsFooter}" Value="True">
+        <Setter Property="DockPanel.Dock" Value="Bottom" />
+        <Setter Property="Margin" Value="0" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="MenuButton" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="ToolTipService.Placement" Value="Right" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Root" Style="{StaticResource MenuFrame}"><ContentPresenter VerticalAlignment="Center" /></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.NavHover}" />
+              <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="ConnectionCard" TargetType="Button">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="ToolTipService.Placement" Value="Right" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Root" CornerRadius="10" BorderThickness="1" Padding="12,11" Background="{DynamicResource W.Surface}" BorderBrush="{DynamicResource W.Line}"><ContentPresenter /></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource W.LineStrong}" /></Trigger>
+            <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True"><Setter TargetName="Root" Property="Padding" Value="8,9" /></DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Biểu tượng mức đánh giá; luôn đi kèm chữ nên không truyền đạt chỉ bằng màu. -->
+  <Style x:Key="GradeIcon" TargetType="ui:SymbolIcon">
+    <Setter Property="Symbol" Value="Lightbulb24" />
+    <Setter Property="Filled" Value="True" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Grade}" Value="{x:Static core:Grade.Excellent}">
+        <Setter Property="Symbol" Value="CheckmarkCircle24" />
+        <Setter Property="Foreground" Value="{DynamicResource W.Good}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Grade}" Value="{x:Static core:Grade.Good}">
+        <Setter Property="Symbol" Value="CheckmarkCircle24" />
+        <Setter Property="Foreground" Value="{DynamicResource W.Good}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Grade}" Value="{x:Static core:Grade.Fair}">
+        <Setter Property="Symbol" Value="Warning24" />
+        <Setter Property="Foreground" Value="{DynamicResource W.Warn}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Grade}" Value="{x:Static core:Grade.Poor}">
+        <Setter Property="Symbol" Value="ErrorCircle24" />
+        <Setter Property="Foreground" Value="{DynamicResource W.Bad}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Bảng: dòng hai tầng chữ, ngăn bằng đường mảnh. -->
+  <Style x:Key="TableHeader" TargetType="DataGridColumnHeader">
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridColumnHeader">
+          <Border Background="Transparent" BorderBrush="{DynamicResource W.Line}" BorderThickness="0,0,0,1" Padding="12,0,4,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <ContentPresenter />
+              <Path x:Name="Arrow" Margin="6,1,0,0" Width="8" Height="5" Stretch="Uniform" VerticalAlignment="Center" Visibility="Hidden"
+                    Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" Data="M0,0 L4,4 L8,0" RenderTransformOrigin="0.5,0.5" />
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True" />
+                <Condition Property="CanUserSort" Value="True" />
+              </MultiTrigger.Conditions>
+              <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+            </MultiTrigger>
+            <Trigger Property="SortDirection" Value="Descending">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="SortDirection" Value="Ascending">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Arrow" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleY="-1" /></Setter.Value></Setter>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="TableCell" TargetType="DataGridCell">
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridCell">
+          <Border Background="Transparent" Padding="12,0,4,0">
+            <ContentPresenter VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="TableRow" TargetType="DataGridRow">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridRow">
+          <Grid>
+            <Border BorderBrush="{DynamicResource W.Line}" BorderThickness="0,0,0,1" />
+            <Border x:Name="Root" CornerRadius="7" Margin="0,2,0,3" Background="Transparent" />
+            <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.Hover}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.AccentTint}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Table" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="AutoGenerateColumns" Value="False" />
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="SelectionMode" Value="Single" />
+    <Setter Property="SelectionUnit" Value="FullRow" />
+    <Setter Property="CanUserReorderColumns" Value="False" />
+    <Setter Property="CanUserResizeRows" Value="False" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="GridLinesVisibility" Value="None" />
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="RowHeight" Value="56" />
+    <Setter Property="RowStyle" Value="{StaticResource TableRow}" />
+    <Setter Property="CellStyle" Value="{StaticResource TableCell}" />
+    <Setter Property="ColumnHeaderStyle" Value="{StaticResource TableHeader}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- Nút chỉ có biểu tượng; luôn kèm ToolTip và tên cho trình đọc màn hình. -->
+  <Style x:Key="IconButton" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Root" Width="34" Height="34" CornerRadius="7" BorderThickness="1" BorderBrush="{DynamicResource W.LineStrong}" Background="Transparent">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Root" Property="Background" Value="{DynamicResource W.Selected}" /></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Root" Property="Background" Value="{DynamicResource W.Track}" /></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value="0.4" /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Hành động trong khung chi tiết: rộng hết khung, chữ căn trái, chỉ hiện nền khi rê chuột. -->
+  <Style x:Key="ActionRow" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Root" CornerRadius="7" Padding="8,0" MinHeight="38" Background="Transparent">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <ContentPresenter Content="{TemplateBinding Tag}" Width="28" VerticalAlignment="Center" />
+              <ContentPresenter VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Root" Property="Background" Value="{DynamicResource W.Selected}" /></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Root" Property="Background" Value="{DynamicResource W.Track}" /></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value="0.4" /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

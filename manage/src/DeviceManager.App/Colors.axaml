@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Màu riêng của manage: P.{Page} là màu của trang, .Tint là nền nhạt đi kèm. Mọi màu khác là W.* trong theme/Theme.axaml. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="P.Overview" Color="#1D4ED8" />
+      <SolidColorBrush x:Key="P.Overview.Tint" Color="#E3ECFE" />
+      <SolidColorBrush x:Key="P.Storage" Color="#0F766E" />
+      <SolidColorBrush x:Key="P.Storage.Tint" Color="#D6F3EF" />
+      <SolidColorBrush x:Key="P.Apps" Color="#7C3AED" />
+      <SolidColorBrush x:Key="P.Apps.Tint" Color="#EDE6FE" />
+      <SolidColorBrush x:Key="P.Control" Color="#BE185D" />
+      <SolidColorBrush x:Key="P.Control.Tint" Color="#FDE3EE" />
+      <SolidColorBrush x:Key="P.Performance" Color="#B03A09" />
+      <SolidColorBrush x:Key="P.Performance.Tint" Color="#FEE7D9" />
+      <SolidColorBrush x:Key="P.Network" Color="#0369A1" />
+      <SolidColorBrush x:Key="P.Network.Tint" Color="#DBF0FC" />
+      <SolidColorBrush x:Key="P.Hardware" Color="#4338CA" />
+      <SolidColorBrush x:Key="P.Hardware.Tint" Color="#E4E5FD" />
+      <SolidColorBrush x:Key="P.Suggestions" Color="#A21CAF" />
+      <SolidColorBrush x:Key="P.Suggestions.Tint" Color="#F9E3FB" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="P.Overview" Color="#82AEFF" />
+      <SolidColorBrush x:Key="P.Overview.Tint" Color="#1D2B4A" />
+      <SolidColorBrush x:Key="P.Storage" Color="#4FD1C5" />
+      <SolidColorBrush x:Key="P.Storage.Tint" Color="#12383A" />
+      <SolidColorBrush x:Key="P.Apps" Color="#B79CFF" />
+      <SolidColorBrush x:Key="P.Apps.Tint" Color="#30264F" />
+      <SolidColorBrush x:Key="P.Control" Color="#FF8FBD" />
+      <SolidColorBrush x:Key="P.Control.Tint" Color="#472037" />
+      <SolidColorBrush x:Key="P.Performance" Color="#FF9D66" />
+      <SolidColorBrush x:Key="P.Performance.Tint" Color="#47291A" />
+      <SolidColorBrush x:Key="P.Network" Color="#63C3F5" />
+      <SolidColorBrush x:Key="P.Network.Tint" Color="#12354A" />
+      <SolidColorBrush x:Key="P.Hardware" Color="#A3A8FF" />
+      <SolidColorBrush x:Key="P.Hardware.Tint" Color="#282B55" />
+      <SolidColorBrush x:Key="P.Suggestions" Color="#EE94F5" />
+      <SolidColorBrush x:Key="P.Suggestions.Tint" Color="#45204A" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
