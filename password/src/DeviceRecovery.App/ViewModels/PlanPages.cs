@@ -83,6 +83,7 @@ public sealed partial class PlansPage : PageViewModel
     }
 
     public override string Title => "Phương án khôi phục";
+    public override Page Section => Page.Plans;
     public Plan Plan => _plan;
     public IReadOnlyList<ProposalItem> Proposals => [.. _plan.Active.Select(p => new ProposalItem(Main, p))];
     public IReadOnlyList<RejectedItem> Rejected => [.. _plan.Rejected.Select(r => new RejectedItem(r.Rule.Title, string.Join(" ", r.Reasons)))];
@@ -96,7 +97,7 @@ public sealed partial class PlansPage : PageViewModel
     public bool DriveJustUnlocked => _session.DriveUnlocked && !_session.HasAnswer(Question.Screen);
 
     /// <summary>Luôn nằm trên danh sách, để không ai mất hạn 72 giờ vì mải tìm bản sao lưu.</summary>
-    public bool HasTimeLimit => _plan.Active.Any(p => p.Rule.TimeLimited);
+    public bool HasTimeLimit => _plan.HasTimeLimit;
     public string TimeLimitText => _plan.Deadline is { } deadline
         ? $"Có cách chỉ dùng được trong 72 giờ sau khi đổi mã. {Main.DeadlineText(deadline)}"
         : "Có cách chỉ dùng được trong 72 giờ sau khi đổi mã. Kiểm tra cách này trước khi tìm bản sao lưu.";
@@ -104,7 +105,7 @@ public sealed partial class PlansPage : PageViewModel
     public void RefreshIfChanged()
     {
         var latest = Planner.Build(_session, Main.Now);
-        var changed = !latest.Active.Select(p => (p.Rule.Id, p.Label, p.Paused)).SequenceEqual(_plan.Active.Select(p => (p.Rule.Id, p.Label, p.Paused)));
+        var changed = !latest.Active.Select(p => (p.Rule.Id, p.Label, p.Paused, p.TimeLimited)).SequenceEqual(_plan.Active.Select(p => (p.Rule.Id, p.Label, p.Paused, p.TimeLimited)));
         _plan = latest;
         if (changed) OnPropertyChanged(string.Empty);
         else OnPropertyChanged(nameof(TimeLimitText));
@@ -128,6 +129,7 @@ public sealed partial class GuidePage : PageViewModel
     }
 
     public override string Title => _proposal.Rule.Title;
+    public override Page Section => Page.Plans;
     public Rule Rule => _proposal.Rule;
     public string? DeadlineText => _proposal.Deadline is { } deadline ? Main.DeadlineText(deadline) : null;
     public bool HasDeadline => _proposal.Deadline is not null;

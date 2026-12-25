@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             x:Class="DeviceManager.App.Views.HardwareView"
+             x:DataType="vm:HardwarePage">
+  <StackPanel Spacing="12">
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="Đọc lại" Command="{Binding LoadCommand}" Margin="12,0,0,0" />
+      <TextBlock Classes="muted" Text="Không đọc số sê-ri hoặc IMEI." VerticalAlignment="Center" />
+    </DockPanel>
+    <Border Classes="panel"><StackPanel Spacing="8"><ItemsControl ItemsSource="{Binding Readings}" /><TextBlock Classes="muted small" Text="{Binding Sources}" IsVisible="{Binding Sources, Converter={x:Static ObjectConverters.IsNotNull}}" /></StackPanel></Border>
+  </StackPanel>
+</UserControl>

@@ -162,6 +162,7 @@ public unsafe class WlanReaderTests
     [Theory]
     [InlineData(-52, -52)]
     [InlineData(null, -60)]
+    [InlineData(0, -60)] // Driver trả 0 nghĩa là không đo được, không phải sóng cực mạnh.
     public void Reads_the_current_connection(int? rssi, int expectedRssi)
     {
         using var buffer = new NativeBuffer(604)

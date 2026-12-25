@@ -32,6 +32,8 @@ public sealed record Ssid(string Hex)
             text = Encoding.Latin1.GetString(bytes);
         }
 
-        return string.Concat(text.Select(c => char.IsControl(c) ? '\uFFFD' : c));
+        // U+FFFE và U+FFFF không phải ký tự điều khiển nhưng XML cũng cấm, nên không tạo được profile.
+        // Ký tự đổi chiều chữ làm tên hiện khác với tên thật, đủ để giả một mạng quen.
+        return string.Concat(text.Select(c => char.IsControl(c) || c > '\uFFFD' || c is '\u061C' or '\u200E' or '\u200F' or (>= '\u202A' and <= '\u202E') or (>= '\u2066' and <= '\u2069') ? '\uFFFD' : c));
     }
 }

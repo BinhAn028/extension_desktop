@@ -27,6 +27,11 @@
   <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource Body}">
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
+  <!-- Tên mục trong trang, theo màu của trang. -->
+  <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource Heading}">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Foreground" Value="{Binding Path=(app:PageColor.Solid), RelativeSource={RelativeSource Self}}" />
+  </Style>
   <Style x:Key="Caption" TargetType="TextBlock" BasedOn="{StaticResource Body}">
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
@@ -155,89 +160,161 @@
     </Setter>
   </Style>
 
-  <!-- Mục trong menu. Cùng khung cho trang (ListBoxItem) và nút (Button) để chúng thẳng hàng. -->
-  <Style x:Key="MenuFrame" TargetType="Border">
-    <Setter Property="Height" Value="42" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Padding" Value="11,0" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="Background" Value="Transparent" />
-  </Style>
+  <!-- Khung: các khối nền, giống Border.block, Border.fact và Border.tile trong theme/Theme.axaml. -->
   <Style x:Key="WideOnly" TargetType="FrameworkElement">
     <Style.Triggers>
       <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
     </Style.Triggers>
   </Style>
+  <Style x:Key="Block" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource W.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="5" />
+  </Style>
+  <Style x:Key="Fact" TargetType="Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="Margin" Value="8,3,0,3" />
+  </Style>
+  <Style x:Key="Tile" TargetType="Border">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+  </Style>
+  <Style x:Key="PageTile" TargetType="Border" BasedOn="{StaticResource Tile}">
+    <Setter Property="Background" Value="{Binding Path=(app:PageColor.Solid), RelativeSource={RelativeSource Self}}" />
+  </Style>
+
+  <!-- Đầu trang: ô biểu tượng theo màu trang, tên trang, và một dòng tóm tắt (Content) nếu có. -->
+  <Style x:Key="PageHeader" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <DockPanel>
+            <Border Style="{StaticResource PageTile}" Margin="0,0,12,0" VerticalAlignment="Center">
+              <ui:SymbolIcon Symbol="{Binding Icon}" Filled="True" FontSize="20" Foreground="{DynamicResource W.Surface}" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+              <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}"
+                         Visibility="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Visible}}" />
+            </StackPanel>
+          </DockPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Mục trong menu: hình vẽ nằm ở ItemTemplate của MainWindow, ở đây chỉ có phần của ListBoxItem. -->
   <Style x:Key="NavigationItem" TargetType="ListBoxItem">
     <Setter Property="DockPanel.Dock" Value="Top" />
-    <Setter Property="Margin" Value="0,0,0,4" />
-    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
     <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
     <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
-    <Setter Property="AutomationProperties.HelpText" Value="{Binding Badge}" />
+    <Setter Property="AutomationProperties.HelpText" Value="{Binding Info}" />
     <Setter Property="ToolTipService.Placement" Value="Right" />
     <Setter Property="ToolTip">
       <Setter.Value>
-        <TextBlock><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Shortcut, Mode=OneWay}" /></TextBlock>
+        <TextBlock><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Shortcut, Mode=OneWay}" /><LineBreak /><Run Text="{Binding Info, Mode=OneWay}" /></TextBlock>
       </Setter.Value>
     </Setter>
     <Setter Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="ListBoxItem">
-          <Border x:Name="Root" Style="{StaticResource MenuFrame}"><ContentPresenter VerticalAlignment="Center" /></Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.NavHover}" />
-              <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
-            </Trigger>
-            <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.NavSelected}" />
-              <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource W.NavLine}" />
-              <Setter Property="Foreground" Value="{DynamicResource W.Accent}" />
-              <Setter Property="FontWeight" Value="SemiBold" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
+        <ControlTemplate TargetType="ListBoxItem"><ContentPresenter /></ControlTemplate>
       </Setter.Value>
     </Setter>
     <Style.Triggers>
+      <DataTrigger Binding="{Binding IsFooter}" Value="True"><Setter Property="DockPanel.Dock" Value="Bottom" /></DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <!-- Một lát của khối nền; các mục trong cùng nhóm ghép lại thành một khối. Lát phủ lên nhau 1px để không hở đường nối. -->
+  <Style x:Key="MenuSlice" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource W.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="1,0" />
+    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="Margin" Value="0,0,0,-1" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsFirst}" Value="True">
+        <Setter Property="BorderThickness" Value="1,1,1,0" />
+        <Setter Property="CornerRadius" Value="10,10,0,0" />
+        <Setter Property="Padding" Value="5,5,5,0" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsLast}" Value="True">
+        <Setter Property="BorderThickness" Value="1,0,1,1" />
+        <Setter Property="CornerRadius" Value="0,0,10,10" />
+        <Setter Property="Padding" Value="5,0,5,5" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+      </DataTrigger>
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding IsFirst}" Value="True" />
+          <Condition Binding="{Binding IsLast}" Value="True" />
+        </MultiDataTrigger.Conditions>
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="5" />
+      </MultiDataTrigger>
+      <!-- Cài đặt ghép với nút Thu gọn ngay bên dưới; nút đó ẩn khi cửa sổ hẹp. -->
       <DataTrigger Binding="{Binding IsFooter}" Value="True">
-        <Setter Property="DockPanel.Dock" Value="Bottom" />
+        <Setter Property="BorderThickness" Value="1,1,1,0" />
+        <Setter Property="CornerRadius" Value="10,10,0,0" />
+        <Setter Property="Padding" Value="5,5,5,0" />
         <Setter Property="Margin" Value="0" />
+      </DataTrigger>
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding IsFooter}" Value="True" />
+          <Condition Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True" />
+        </MultiDataTrigger.Conditions>
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="5" />
+      </MultiDataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="MenuItem" TargetType="Border">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="Background" Value="Transparent" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource W.Hover}" /></Trigger>
+      <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
+        <Setter Property="Background" Value="{Binding Path=(app:PageColor.Tint), RelativeSource={RelativeSource Self}}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True"><Setter Property="Padding" Value="4,3" /></DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="MenuTile" TargetType="Border" BasedOn="{StaticResource Tile}">
+    <Setter Property="Background" Value="{Binding Path=(app:PageColor.Tint), RelativeSource={RelativeSource Self}}" />
+    <Setter Property="TextElement.Foreground" Value="{Binding Path=(app:PageColor.Solid), RelativeSource={RelativeSource Self}}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
+        <Setter Property="Background" Value="{Binding Path=(app:PageColor.Solid), RelativeSource={RelativeSource Self}}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource W.Surface}" />
       </DataTrigger>
     </Style.Triggers>
   </Style>
-  <Style x:Key="MenuButton" TargetType="Button">
+  <!-- Nút trong khung: thẻ kết nối ở thanh trên và nút Thu gọn ở cuối menu. -->
+  <Style x:Key="FrameButton" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
     <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="8,3" />
     <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-    <Setter Property="ToolTipService.Placement" Value="Right" />
-    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Root" Style="{StaticResource MenuFrame}"><ContentPresenter VerticalAlignment="Center" /></Border>
+          <Border x:Name="Root" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter VerticalAlignment="Center" /></Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.NavHover}" />
+              <Setter TargetName="Root" Property="Background" Value="{DynamicResource W.Hover}" />
               <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
             </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-  <Style x:Key="ConnectionCard" TargetType="Button">
-    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-    <Setter Property="ToolTipService.Placement" Value="Right" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="Button">
-          <Border x:Name="Root" CornerRadius="10" BorderThickness="1" Padding="12,11" Background="{DynamicResource W.Surface}" BorderBrush="{DynamicResource W.Line}"><ContentPresenter /></Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource W.LineStrong}" /></Trigger>
-            <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True"><Setter TargetName="Root" Property="Padding" Value="8,9" /></DataTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

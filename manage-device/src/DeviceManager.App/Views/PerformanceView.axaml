@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             x:Class="DeviceManager.App.Views.PerformanceView"
+             x:DataType="vm:PerformancePage">
+  <StackPanel Spacing="12">
+    <DockPanel>
+      <ToggleButton DockPanel.Dock="Right" Content="Tạm dừng lấy mẫu" IsChecked="{Binding IsPaused}" Margin="12,0,0,0" VerticalAlignment="Center" />
+      <StackPanel>
+        <TextBlock Classes="label value" Text="{Binding Verdict}" />
+        <TextBlock Classes="muted" Text="{Binding PressureText}" />
+      </StackPanel>
+    </DockPanel>
+    <Border Classes="panel"><StackPanel Spacing="8"><ItemsControl ItemsSource="{Binding Readings}" /><TextBlock Classes="muted small" Text="{Binding Sources}" IsVisible="{Binding Sources, Converter={x:Static ObjectConverters.IsNotNull}}" /></StackPanel></Border>
+    <Border Classes="panel">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="So sánh trước và sau" AutomationProperties.HeadingLevel="2" />
+        <TextBlock Classes="muted" Text="Đặt mốc trước khi thay đổi, đợi máy ổn định rồi so sánh. Cần ít nhất 20 giây lấy mẫu." />
+        <WrapPanel>
+          <Button Content="Đặt mốc" Command="{Binding SetMarkCommand}" />
+          <Button Content="So sánh với mốc" Command="{Binding CompareCommand}" />
+        </WrapPanel>
+        <TextBlock Text="{Binding MarkText}" AutomationProperties.LiveSetting="Polite" />
+        <ItemsControl ItemsSource="{Binding Comparisons}" />
+      </StackPanel>
+    </Border>
+    <TextBlock Classes="muted" Text="Bản này chỉ theo dõi, chưa có bài đo tải CPU, RAM và ổ đĩa." />
+  </StackPanel>
+</UserControl>

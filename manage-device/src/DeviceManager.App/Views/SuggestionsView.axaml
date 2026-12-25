@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             xmlns:local="using:DeviceManager.App"
+             xmlns:theme="using:DeviceTools.Theme"
+             xmlns:opt="using:DeviceManager.Core.Optimize"
+             x:Class="DeviceManager.App.Views.SuggestionsView"
+             x:DataType="vm:SuggestionsPage">
+  <StackPanel Spacing="12">
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="Phân tích lại" Command="{Binding AnalyzeCommand}" IsVisible="{Binding ShowsList}" VerticalAlignment="Center" Margin="12,0,0,0" />
+      <StackPanel>
+        <TextBlock Classes="label value" Text="{Binding Headline}" IsVisible="{Binding ShowsList}" />
+        <TextBlock Classes="muted" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+    </DockPanel>
+
+    <Border Classes="panel" IsVisible="{Binding HasResults}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="Kết quả lượt vừa chạy" AutomationProperties.HeadingLevel="2" />
+        <ItemsControl ItemsSource="{Binding Results}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ResultItem">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text}" />
+                  <TextBlock Text="{Binding Detail}" />
+                  <TextBlock Classes="muted" Text="{Binding Undo}" IsVisible="{Binding Undo, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Thử lại…" IsVisible="{Binding CanRetry}" CommandParameter="{Binding}" Command="{Binding $parent[ItemsControl].((vm:SuggestionsPage)DataContext).RetryCommand}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="label" Text="Thay đổi đo được" />
+        <ItemsControl ItemsSource="{Binding Changes}" />
+        <Button Content="Mở Thùng rác" Command="{Binding OpenTrashCommand}" />
+      </StackPanel>
+    </Border>
+
+    <Border x:Name="PreviewPanel" Classes="warning" IsVisible="{Binding HasPreview}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="Xem trước, chưa có gì thay đổi" AutomationProperties.HeadingLevel="2" />
+        <TextBlock Text="{Binding PreviewText}" AutomationProperties.LiveSetting="Polite" />
+        <ItemsControl ItemsSource="{Binding Preview.Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="opt:PlanItem">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                <StackPanel>
+                  <TextBlock Classes="label"><Run Text="{Binding Action, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding Target.Name, Mode=OneWay}" /></TextBlock>
+                  <TextBlock><Run Text="{Binding Target.Amount, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Target.Detail, Mode=OneWay}" /></TextBlock>
+                  <TextBlock Classes="muted" Text="{Binding Impact}" />
+                  <TextBlock Classes="muted" Text="{Binding Undo, StringFormat='Khôi phục: {0}'}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Bỏ mục này" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Target.Name, StringFormat='Bỏ {0}'}"
+                        Command="{Binding $parent[ItemsControl].((vm:SuggestionsPage)DataContext).RemoveFromPreviewCommand}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding PreviewBlocked}" />
+        <WrapPanel>
+          <Button x:Name="ConfirmButton" Classes="primary" Content="Xác nhận thực hiện" Command="{Binding ConfirmCommand}" />
+          <Button Content="Hủy" Command="{Binding CancelPreviewCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <StackPanel IsVisible="{Binding ShowsList}" Spacing="12">
+      <WrapPanel IsVisible="{Binding HasTargets}">
+        <Button x:Name="ApplySelectedButton" Classes="primary" Content="{Binding ApplySelectedText}" Command="{Binding ApplySelectedCommand}" />
+        <TextBox Text="{Binding Text}" PlaceholderText="Lọc tệp và ứng dụng" MinWidth="220" AutomationProperties.Name="Lọc tệp và ứng dụng" />
+      </WrapPanel>
+      <ItemsControl ItemsSource="{Binding Sections}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:SuggestionSection">
+      <StackPanel Margin="0,4,0,8">
+      <TextBlock Classes="heading" Text="{Binding Title}" AutomationProperties.HeadingLevel="2" />
+      <TextBlock Classes="muted small" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ItemsControl ItemsSource="{Binding Cards}" Margin="0,8,0,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:SuggestionCard">
+            <Border Classes="panel" Margin="0,0,0,12" theme:PageColor.Of="{Binding Related}">
+              <StackPanel Spacing="8">
+                <DockPanel>
+                  <Border Classes="tile page" DockPanel.Dock="Left" Margin="0,0,12,0" VerticalAlignment="Top">
+                    <Path Classes="icon" Data="{Binding Related, Converter={x:Static local:Converters.Icon}, ConverterParameter=filled}" />
+                  </Border>
+                  <Border Classes="chip bad" IsVisible="{Binding IsUrgent}" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Classes="small" Text="{Binding Suggestion.PriorityText}" />
+                  </Border>
+                  <TextBlock Classes="subject" Text="{Binding Suggestion.Title}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="3" />
+                </DockPanel>
+                <DockPanel>
+                  <TextBlock Classes="figure" DockPanel.Dock="Left" Margin="0,0,16,0" Text="{Binding Suggestion.Value}" IsVisible="{Binding HasValue}" />
+                  <TextBlock Classes="muted" Text="{Binding Suggestion.Brief}" VerticalAlignment="Center" />
+                </DockPanel>
+                <ProgressBar Classes="meter" Value="{Binding Suggestion.Percent, TargetNullValue=0}" IsVisible="{Binding HasBar}" />
+                <ItemsControl ItemsSource="{Binding Suggestion.Parts}" IsVisible="{Binding HasParts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="opt:SuggestionPart">
+                      <Border Classes="row">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Grid.Column="1" Classes="label" Text="{Binding Amount}" Margin="12,0,0,0" />
+                          <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="muted small" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          <ProgressBar Grid.Row="2" Grid.ColumnSpan="2" Classes="meter" Height="4" Margin="0,6,0,0" Value="{Binding Percent, TargetNullValue=0}" IsVisible="{Binding Percent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel IsVisible="{Binding HasMany}">
+                  <Button DockPanel.Dock="Right" Content="{Binding SelectAllText}" AutomationProperties.Name="{Binding SelectAllText}" Margin="12,0,0,0" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:SuggestionsPage)DataContext).SelectAllCommand}" />
+                  <TextBlock Classes="label" Text="{Binding SelectionText}" VerticalAlignment="Center" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Shown}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:TargetItem">
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Target.Name}">
+                          <StackPanel>
+                            <TextBlock Classes="label" Text="{Binding Target.Name}" />
+                            <TextBlock Classes="muted small" Text="{Binding Target.Detail}" />
+                          </StackPanel>
+                        </CheckBox>
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Target.Amount}" Margin="12,0" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Content="Áp dụng…" CommandParameter="{Binding}" AutomationProperties.Name="{Binding ApplyName}" VerticalAlignment="Center" Margin="0,4"
+                                Command="{Binding $parent[UserControl].((vm:SuggestionsPage)DataContext).ApplyOneCommand}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="{Binding MoreText}" AutomationProperties.Name="{Binding MoreText}" IsVisible="{Binding HasMore}" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:SuggestionsPage)DataContext).ShowAllCommand}" />
+                <StackPanel Margin="0,4,0,0">
+                  <TextBlock Classes="label" Text="Cách làm" />
+                  <ItemsControl ItemsSource="{Binding Steps}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:StepLine">
+                        <DockPanel Margin="0,2">
+                          <TextBlock DockPanel.Dock="Left" Width="20" Text="{Binding Number}" IsVisible="{Binding Number, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          <TextBlock Text="{Binding Text}" />
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Details}" IsVisible="{Binding ShowsDetail}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:DetailLine">
+                      <Grid ColumnDefinitions="120,*" Margin="0,4">
+                        <TextBlock Classes="muted" Text="{Binding Label}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Margin="0,4,0,-8">
+                  <Button Content="{Binding ScanText}" AutomationProperties.Name="{Binding ScanText}" IsVisible="{Binding CanScan}" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:SuggestionsPage)DataContext).ScanDriveCommand}" />
+                  <Button Content="{Binding RelatedText}" AutomationProperties.Name="{Binding RelatedText}" IsVisible="{Binding CanOpenRelated}" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:SuggestionsPage)DataContext).OpenRelatedCommand}" />
+                  <Button Content="{Binding Suggestion.KindText}" AutomationProperties.Name="{Binding Suggestion.KindText}" IsVisible="{Binding CanOpenSettings}" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:SuggestionsPage)DataContext).OpenSettingsCommand}" />
+                  <Button Content="Mở thư mục" AutomationProperties.Name="{Binding FolderName}" IsVisible="{Binding HasFolder}" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:SuggestionsPage)DataContext).ShowInFolderCommand}" />
+                  <ToggleButton Content="Chi tiết" IsChecked="{Binding ShowsDetail}" Margin="0,0,8,8" AutomationProperties.Name="{Binding DetailName}" />
+                  <Button Content="Bỏ qua" ToolTip.Tip="Ẩn cho đến khi kết thúc phiên" AutomationProperties.Name="{Binding DismissName}" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:SuggestionsPage)DataContext).DismissCommand}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

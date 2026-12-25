@@ -103,7 +103,7 @@ public sealed partial class NetworksViewModel : PageViewModel
     private bool _isFiltered;
 
     public NetworksViewModel(WifiMonitor monitor, IUserInteraction user)
-        : base("Mạng xung quanh", "Wifi124")
+        : base("Mạng xung quanh", "Wifi124", "Networks", "Tìm và kết nối mạng")
     {
         _monitor = monitor;
         _user = user;
@@ -278,8 +278,8 @@ public sealed partial class NetworksViewModel : PageViewModel
         }
 
         var names = _monitor.AccessPoints.Where(ap => !ap.Ssid.IsHidden).Select(ap => ap.Ssid).Distinct().Count();
-        Badge = names > 0 ? names.ToString() : "";
-        Summary = _rows.Count == 0 ? "" : $"{names} mạng, {_rows.Count} điểm phát. Cập nhật lúc {_monitor.LastUpdate:HH:mm:ss}";
+        Info = names > 0 ? $"{names} mạng quanh đây" : About;
+        Summary = _rows.Count == 0 ? "" : $"{names} mạng, {_rows.Count} điểm phát";
         OnPropertyChanged(nameof(ConnectHint));
         OnPropertyChanged(nameof(SelectedAccessPoint));
         ConnectCommand.NotifyCanExecuteChanged();

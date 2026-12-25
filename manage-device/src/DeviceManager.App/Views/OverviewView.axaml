@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:DeviceManager.App"
+             xmlns:theme="using:DeviceTools.Theme"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             x:Class="DeviceManager.App.Views.OverviewView"
+             x:DataType="vm:OverviewPage">
+  <StackPanel Spacing="12">
+    <Border Classes="warning" IsVisible="{Binding Fix, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <TextBlock Text="{Binding Fix}" />
+    </Border>
+    <Button Content="Tìm điện thoại, máy tính bảng" Command="{Binding Main.FindPhonesCommand}" IsVisible="{Binding Fix, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel IsVisible="{Binding HasCards}" Spacing="12">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Đọc lại" Command="{Binding LoadCommand}" Margin="8,0,0,0" />
+        <TextBlock Classes="heading" Text="Tình trạng máy lúc này" VerticalAlignment="Center" AutomationProperties.HeadingLevel="2" />
+      </DockPanel>
+      <ItemsControl x:Name="Cards" ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="12" RowSpacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:StatusCard">
+            <Button Classes="card" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Spoken}" theme:PageColor.Of="{Binding Page}">
+              <StackPanel Spacing="8">
+                <DockPanel>
+                  <Border Classes="tile page" DockPanel.Dock="Left" Margin="0,0,10,0">
+                    <Path Classes="icon" Data="{Binding Page, Converter={x:Static local:Converters.Icon}, ConverterParameter=filled}" />
+                  </Border>
+                  <Border Classes="chip" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}" DockPanel.Dock="Right" VerticalAlignment="Center"
+                          IsVisible="{Binding State, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Classes="small" Text="{Binding State}" />
+                  </Border>
+                  <TextBlock Classes="muted line" Text="{Binding Title}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                </DockPanel>
+                <TextBlock Classes="label line value" Text="{Binding Value}" />
+                <ProgressBar Classes="meter" Value="{Binding Percent, TargetNullValue=0}" IsVisible="{Binding HasBar}" />
+                <TextBlock Classes="muted small" Text="{Binding Detail}" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <TextBlock Classes="heading" Text="Bạn đang gặp chuyện gì?" AutomationProperties.HeadingLevel="2" />
+    <ItemsControl ItemsSource="{Binding Situations}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="vm:Situation">
+          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,8" CommandParameter="{Binding}"
+                  Command="{Binding $parent[ItemsControl].((vm:OverviewPage)DataContext).GoCommand}" AutomationProperties.Name="{Binding Text}">
+            <DockPanel theme:PageColor.Of="{Binding Page}">
+              <Border Classes="tile page" DockPanel.Dock="Left" Margin="0,0,12,0">
+                <Path Classes="icon" Data="{Binding Page, Converter={x:Static local:Converters.Icon}, ConverterParameter=filled}" />
+              </Border>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{Binding Text}" />
+                <TextBlock Classes="muted" Text="{Binding Goal}" />
+              </StackPanel>
+            </DockPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Classes="muted" Text="Mọi số đo và lựa chọn chỉ nằm trong bộ nhớ, mất khi bạn kết thúc phiên hoặc đóng ứng dụng." />
+  </StackPanel>
+</UserControl>

@@ -22,7 +22,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     private bool _compactMenu;
 
     public SettingsViewModel(string path, IUserInteraction user)
-        : base("Cài đặt", "Settings24")
+        : base("Cài đặt", "Settings24", "Settings", "Giao diện và đo đạc")
     {
         _path = path;
         _user = user;

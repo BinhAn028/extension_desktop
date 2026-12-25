@@ -121,6 +121,7 @@ public sealed partial class DataPage : PageViewModel
     }
 
     public override string Title => "Kiểm tra dữ liệu";
+    public override Page Section => Page.Data;
     public IReadOnlyList<DataItemRow> Rows { get; }
     public IReadOnlyList<UnresolvedRow> Unresolved { get; }
     public bool HasUnresolved => Unresolved.Count > 0;
@@ -130,7 +131,7 @@ public sealed partial class DataPage : PageViewModel
     public bool HasOnlyOnDevice => Summary.OnlyOnDevice.Count > 0;
     public bool HasNotVerified => Summary.NotVerified.Count > 0;
     public bool HasSummary => HasSynced || HasBackedUp || HasOnlyOnDevice || HasNotVerified;
-    public bool HasTimeLimit => Planner.Build(_session, Main.Now).Active.Any(p => p.Rule.TimeLimited);
+    public bool HasTimeLimit => Planner.Build(_session, Main.Now).HasTimeLimit;
     public DateTimeOffset MinDate => Main.Now.AddYears(-10);
     public DateTimeOffset MaxDate => Main.Now;
 
@@ -159,6 +160,7 @@ public sealed partial class DataPage : PageViewModel
     {
         foreach (var row in Rows) row.Refresh();
         OnPropertyChanged(string.Empty);
+        Main.SessionChanged();
     }
 }
 
@@ -175,6 +177,7 @@ public sealed partial class ErasePage(MainViewModel main, RecoverySession sessio
     private EraseGuide Guide => EraseGuard.GuideFor(session.Platform);
 
     public override string Title => "Phương án cuối cùng: xóa máy";
+    public override Page Section => Page.Data;
     public IReadOnlyList<GuardRow> Conditions => [.. Guard.Conditions.Select(c => new GuardRow(c.Text, c.Met, c.WhatToDo))];
     public bool IsReady => Guard.ReadyToAcknowledge;
     public bool IsNotReady => !IsReady;
@@ -223,6 +226,7 @@ public sealed partial class ResultPage : PageViewModel
     }
 
     public override string Title => "Kết quả";
+    public override Page Section => Page.Result;
 
     /// <summary>Chỉ gồm phần có nghĩa với câu trả lời hiện tại.</summary>
     public ObservableCollection<ChoiceGroup> Groups { get; } = [];
@@ -262,5 +266,6 @@ public sealed partial class ResultPage : PageViewModel
     {
         ChoiceGroup.Sync(Groups, RelevantGroups());
         OnPropertyChanged(string.Empty);
+        Main.SessionChanged();
     }
 }

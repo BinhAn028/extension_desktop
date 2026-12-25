@@ -1,6 +1,6 @@
 # Quản lý Wi-Fi
 
-Ứng dụng desktop Windows để xem, quản lý và phân tích mạng Wi-Fi. Viết bằng C# .NET 8, WPF và Windows Native WLAN API.
+Ứng dụng desktop Windows để xem, quản lý và phân tích mạng Wi-Fi. Viết bằng C# .NET 10, WPF và Windows Native WLAN API.
 
 ## Chức năng
 
@@ -16,7 +16,7 @@
 
 Cần Windows 10 1809 trở lên, bản 64-bit, và một card Wi-Fi.
 
-Tạo bản chạy được trên máy chưa cài .NET (cần .NET 8 SDK):
+Tạo bản chạy được trên máy chưa cài .NET (cần .NET 10 SDK):
 
     dotnet publish src/WifiManager.App -p:PublishProfile=win-x64
 
@@ -38,7 +38,7 @@ Build được trên cả Linux. Test giao diện mở cửa sổ thật ở ngo
 
     WifiManager.App   (WPF)      Views → ViewModels → Services
                                                 │
-    WifiManager.Core  (net8.0)   IWlanClient, phân tích kênh, chẩn đoán, XML cấu hình mạng
+    WifiManager.Core  (net10.0)  IWlanClient, phân tích kênh, chẩn đoán, XML cấu hình mạng
                                                 │
                                  Native/ : P/Invoke tới wlanapi.dll
 
@@ -61,10 +61,11 @@ Build được trên cả Linux. Test giao diện mở cửa sổ thật ở ngo
 
 Bản đầy đủ nằm trong [DESIGN.md](../theme/DESIGN.md), dùng chung với hai ứng dụng còn lại.
 
-- **Màu dành cho dữ liệu.** Khung, nút và lựa chọn đều trung tính. Mỗi băng tần có một màu cố định ở mọi trang (cam 2,4 GHz, xanh lam 5 GHz, tím 6 GHz); xanh lá, vàng, đỏ chỉ dùng cho mức đánh giá và luôn đi kèm chữ. Bộ màu băng tần đã được kiểm tra với các dạng mù màu trên cả hai nền.
+- **Màu dành cho dữ liệu.** Mỗi trang có một màu để chỉ đường, dùng ở menu, ô biểu tượng và tên mục (`PageColor.cs`). Mỗi băng tần có một màu cố định ở mọi trang (cam 2,4 GHz, xanh lam 5 GHz, tím 6 GHz); xanh lá, vàng, đỏ chỉ dùng cho mức đánh giá và luôn đi kèm chữ. Bộ màu băng tần đã được kiểm tra với các dạng mù màu trên cả hai nền.
 - Bảng màu nằm trong `src/WifiManager.App/Themes/` (sáng, tối, tương phản cao), kiểu dáng chung trong `Styles.xaml`. Trong XAML hãy dùng khóa `W.*` thay vì mã màu.
 - Danh sách bên trái, chi tiết và hành động bên phải, giống nhau ở các trang.
-- Menu: thẻ kết nối ở trên mở trang Chất lượng kết nối, Cài đặt ghim ở đáy. `Ctrl+1` đến `Ctrl+5` mở từng trang, `Ctrl+B` thu gọn, `F5` quét lại. Dưới 1240 px menu tự thu gọn.
+- Thanh trên: mạng đang dùng (bấm để mở trang Chất lượng kết nối), tín hiệu, card Wi-Fi, việc đang chạy và nút Quét lại.
+- Menu: các trang gom thành khối, Cài đặt ghim ở đáy. `Ctrl+1` đến `Ctrl+5` mở từng trang, `Ctrl+B` thu gọn, `F5` quét lại. Dưới 1240 px menu tự thu gọn.
 - Test giao diện sẽ đỏ nếu cột nào trong bảng bị bóp hẹp, kể cả ở cỡ cửa sổ nhỏ nhất.
 
 ## Bảo mật và quyền riêng tư

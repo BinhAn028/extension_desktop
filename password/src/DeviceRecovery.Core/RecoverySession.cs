@@ -31,9 +31,12 @@ public sealed class RecoverySession(Platform platform)
     public bool HasAnswer(Question question) => _answers.ContainsKey(question);
     public bool IsCheckedStillUnknown(Question question) => _checkedStillUnknown.Contains(question);
 
-    /// <summary>Đã đi hết phương án mà chưa vào được máy. Dừng giữa chừng không tính là đã xem xét.</summary>
-    public bool WasTried(string ruleId) =>
-        _attempts.Any(a => a.RuleId == ruleId && a.Outcome is StepOutcome.Completed or StepOutcome.OptionNotVisible);
+    /// <summary>
+    /// Đã đi hết phương án mà chưa vào được máy. Dừng giữa chừng không tính là đã xem xét.
+    /// Riêng BitLocker, làm hết các bước nghĩa là khóa đã mở được ổ, nên máy hỏi lại thì vẫn còn cách đó.
+    /// </summary>
+    public bool WasTried(string ruleId) => _attempts.Any(a => a.RuleId == ruleId
+        && (a.Outcome == StepOutcome.OptionNotVisible || (a.Outcome == StepOutcome.Completed && ruleId != Rules.BitLockerKey.Id)));
 
     public void Set(Question question, Answer answer)
     {

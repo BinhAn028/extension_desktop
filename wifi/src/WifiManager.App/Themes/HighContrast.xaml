@@ -12,9 +12,6 @@
   <SolidColorBrush x:Key="W.Ink2" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
   <SolidColorBrush x:Key="W.Hover" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
   <SolidColorBrush x:Key="W.Selected" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
-  <SolidColorBrush x:Key="W.NavHover" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
-  <SolidColorBrush x:Key="W.NavLine" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
-  <SolidColorBrush x:Key="W.NavSelected" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
   <SolidColorBrush x:Key="W.Track" Color="{DynamicResource {x:Static SystemColors.GrayTextColorKey}}" />
   <SolidColorBrush x:Key="W.Thumb" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
   <SolidColorBrush x:Key="W.Good" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
@@ -26,6 +23,18 @@
   <SolidColorBrush x:Key="W.Band24" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
   <SolidColorBrush x:Key="W.Band5" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
   <SolidColorBrush x:Key="W.Band6" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+
+  <!-- Màu của trang: ô biểu tượng, mục menu đang chọn và tên mục. Tránh xa ba màu băng tần để không bị đọc nhầm thành dữ liệu. -->
+  <SolidColorBrush x:Key="P.Networks" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+  <SolidColorBrush x:Key="P.Networks.Tint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+  <SolidColorBrush x:Key="P.Channels" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+  <SolidColorBrush x:Key="P.Channels.Tint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+  <SolidColorBrush x:Key="P.Quality" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+  <SolidColorBrush x:Key="P.Quality.Tint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+  <SolidColorBrush x:Key="P.Saved" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+  <SolidColorBrush x:Key="P.Saved.Tint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+  <SolidColorBrush x:Key="P.Settings" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+  <SolidColorBrush x:Key="P.Settings.Tint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
 
   <!-- Các khóa của WPF-UI, để control có sẵn dùng chung bảng màu. -->
   <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />

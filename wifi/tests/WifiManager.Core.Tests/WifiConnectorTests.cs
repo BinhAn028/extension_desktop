@@ -39,6 +39,10 @@ public class WifiConnectorTests
 
         Assert.True(error.IsWrongPassword);
         Assert.Empty(_client.Profiles);
+
+        // Dọn dẹp thất bại không được che mất lý do thật, vì ứng dụng dựa vào đó để hỏi lại mật khẩu.
+        _client.DeleteError = new WlanException(WlanException.AccessDenied, "denied");
+        Assert.True((await Assert.ThrowsAsync<WlanConnectException>(() => Connect(Home, "saimatkhau"))).IsWrongPassword);
     }
 
     [Theory]

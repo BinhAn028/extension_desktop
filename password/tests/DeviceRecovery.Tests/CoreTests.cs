@@ -82,6 +82,17 @@ public class CoreTests
         s.SetCodeChangedAt(Now.AddDays(-1));
         var first = Planner.Build(s, Now).Active[0];
         Assert.Equal(("AND-01", RiskLabel.CanTryWithoutErasing), (first.Rule.Id, first.Label));
+
+        // Máy đang khóa thì khó biết One UI nào. Vẫn phải báo hạn, nếu không chủ máy lỡ mất 72 giờ (mục 2, bước 3).
+        s.Set(Question.OneUi, Unknown);
+        var plan = Planner.Build(s, Now);
+        Assert.Equal(("AND-02", Now.AddDays(2)), (Assert.Single(plan.Active).Rule.Id, plan.Deadline));
+        Assert.True(plan.HasTimeLimit);
+        Assert.False(Planner.Build(s, Now.AddDays(2)).HasTimeLimit);
+        s.Set(Question.CodeChange, ChangedUnknownTime);
+        Assert.True(Planner.Build(s, Now).HasTimeLimit);
+        s.Set(Question.RemembersOldCode, No);
+        Assert.False(Planner.Build(s, Now).HasTimeLimit);
     }
 
     [Fact]
@@ -92,6 +103,7 @@ public class CoreTests
             var s = Session(Platform.Android, (Question.Brand, brand), (Question.Screen, ScreenLock));
             Assert.DoesNotContain(Questions.All, q => q.Applies(s) && q.Id is Question.OneUi or Question.CodeChange && q.Applies(s));
             Assert.Equal("AND-02", Assert.Single(ActiveIds(s)));
+            Assert.False(Planner.Build(s, Now).HasTimeLimit); // Quy tắc 72 giờ là của Samsung.
             Assert.False(LinkGate.Request(s, "G1", Now).Allowed);
         }
     }
@@ -118,6 +130,12 @@ public class CoreTests
         Assert.Equal(["GEN-01"], ActiveIds(s));
         s.Set(Question.Screen, WindowsPin);
         Assert.Contains("WIN-01", ActiveIds(s));
+
+        // Khởi động lại mà bị hỏi khóa lần nữa: khóa đã mở được ổ vẫn là cách giữ dữ liệu, không được coi là đã hết cách.
+        s.Set(Question.Screen, BitLocker);
+        Assert.Equal(["WIN-03"], ActiveIds(s));
+        s.Record("WIN-03", StepOutcome.OptionNotVisible);
+        Assert.Equal(["WIN-05"], ActiveIds(s));
     }
 
     [Fact]

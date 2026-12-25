@@ -53,7 +53,7 @@ public sealed partial class QualityViewModel : PageViewModel
     private IReadOnlyList<FindingRow> _findings = [];
 
     public QualityViewModel(WifiMonitor monitor, ILatencyProbe probe, Func<AppSettings> settings)
-        : base("Chất lượng kết nối", "ChartMultiple24")
+        : base("Chất lượng kết nối", "ChartMultiple24", "Quality", "Đo tín hiệu và độ trễ")
     {
         _monitor = monitor;
         _probe = probe;

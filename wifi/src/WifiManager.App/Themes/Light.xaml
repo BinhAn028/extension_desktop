@@ -12,9 +12,6 @@
   <SolidColorBrush x:Key="W.Ink2" Color="#596070" />
   <SolidColorBrush x:Key="W.Hover" Color="#F3F4F7" />
   <SolidColorBrush x:Key="W.Selected" Color="#E9EBEF" />
-  <SolidColorBrush x:Key="W.NavHover" Color="#D9E4FA" />
-  <SolidColorBrush x:Key="W.NavSelected" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="W.NavLine" Color="#C5D4F2" />
   <SolidColorBrush x:Key="W.Track" Color="#E3E5EA" />
   <SolidColorBrush x:Key="W.Thumb" Color="#FFFFFF" />
   <SolidColorBrush x:Key="W.Good" Color="#147A3D" />
@@ -26,6 +23,18 @@
   <SolidColorBrush x:Key="W.Band24" Color="#D4631A" />
   <SolidColorBrush x:Key="W.Band5" Color="#12A0C4" />
   <SolidColorBrush x:Key="W.Band6" Color="#6A3FD0" />
+
+  <!-- Màu của trang: ô biểu tượng, mục menu đang chọn và tên mục. Tránh xa ba màu băng tần để không bị đọc nhầm thành dữ liệu. -->
+  <SolidColorBrush x:Key="P.Networks" Color="#1D4ED8" />
+  <SolidColorBrush x:Key="P.Networks.Tint" Color="#E3ECFE" />
+  <SolidColorBrush x:Key="P.Channels" Color="#BE185D" />
+  <SolidColorBrush x:Key="P.Channels.Tint" Color="#FDE3EE" />
+  <SolidColorBrush x:Key="P.Quality" Color="#0F766E" />
+  <SolidColorBrush x:Key="P.Quality.Tint" Color="#D6F3EF" />
+  <SolidColorBrush x:Key="P.Saved" Color="#A21CAF" />
+  <SolidColorBrush x:Key="P.Saved.Tint" Color="#F9E3FB" />
+  <SolidColorBrush x:Key="P.Settings" Color="#475569" />
+  <SolidColorBrush x:Key="P.Settings.Tint" Color="#E6EAF0" />
 
   <!-- Các khóa của WPF-UI, để control có sẵn dùng chung bảng màu. -->
   <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#FFFFFF" />

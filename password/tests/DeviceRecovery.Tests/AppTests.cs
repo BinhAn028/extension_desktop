@@ -6,11 +6,14 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DeviceRecovery.App;
 using DeviceRecovery.App.ViewModels;
 using DeviceRecovery.Core;
+using DeviceTools.Theme;
 using Xunit;
 using Page = DeviceRecovery.App.ViewModels.Page;
 
@@ -244,7 +247,7 @@ public class AppTests
                 if (page == Page.Data)
                 {
                     // Chọn qua điều khiển thật, không gọi thẳng ViewModel.
-                    var source = Visible<ComboBox>(window).First(c => c.Name != "ZoomBox");
+                    var source = Visible<ComboBox>(window).First();
                     source.SelectedIndex = 1;
                     Settle(window);
                     Assert.Equal(DataSummary.SourcesFor(platform)[1], Assert.Single(s.DataItems).Source);
@@ -293,9 +296,149 @@ public class AppTests
             foreach (var button in Visible<Button>(window))
                 Assert.True(BoundsIn(button, window).Right <= 640, $"{page}: {button.Content} {BoundsIn(button, window)}");
         }
+        // Ô chọn ngày và giờ có bề ngang tối thiểu riêng, nên phải tự co lại khi menu và cỡ chữ đã chiếm chỗ.
+        vm.Session!.SetDataItem(new DataItem(DataKind.Photos, DataSource.ICloudBackup));
+        vm.Session.Set(Question.IosVersion, Answer.Ios17Plus);
+        vm.Session.Set(Question.CodeChange, Answer.ChangedKnownTime);
+        foreach (var zoom in new[] { 1, 2 })
+        {
+            vm.ZoomIndex = zoom;
+            foreach (var page in new[] { Page.Data, Page.Classify })
+            {
+                vm.Go(page);
+                Settle(window);
+                var picks = Visible<Button>(window).Where(b => b.TemplatedParent is DatePicker or TimePicker).ToList();
+                Assert.NotEmpty(picks);
+                foreach (var pick in picks) Assert.True(BoundsIn(pick, window).Right <= 640, $"{page} {vm.Zoom}: {pick.TemplatedParent} {BoundsIn(pick, window)}");
+            }
+        }
         end.Focus();
         Press(window, PhysicalKey.Enter);
         Assert.Null(vm.Session);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_menu_and_top_bar_follow_the_session()
+    {
+        var vm = Create();
+        var window = Show(vm, 1100, 780);
+        var menu = window.FindControl<ListBox>("Navigation")!;
+        List<ListBoxItem> Items() => [.. menu.GetVisualDescendants().OfType<ListBoxItem>()];
+        void Click(string title)
+        {
+            var target = menu.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == title);
+            var point = target.TranslatePoint(new Point(4, target.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            Settle(window);
+        }
+
+        // Chưa có phiên: chỉ bước đầu mở được, và bấm bước khác không đi đâu cả.
+        Assert.Equal([true, false, false, false, false], Items().Select(i => i.IsEffectivelyEnabled));
+        Assert.False(window.FindControl<Button>("EndSessionButton")!.IsEffectivelyEnabled);
+        Click("Kết quả");
+        Assert.IsType<DevicePage>(vm.Current);
+
+        vm.StartSession(Platform.IPhone);
+        FillForErase(vm.Session!);
+        vm.Go(Page.Data);
+        Settle(window);
+        Assert.All(Items(), i => Assert.True(i.IsEffectivelyEnabled));
+        Assert.Equal("iPhone", window.FindControl<TextBlock>("DeviceText")!.Text);
+        Assert.Equal("Có thể xem cách xóa máy", vm.Mode);
+        Assert.Equal("Đã chọn 1 loại", vm.Pages[3].Info);
+        ((DataPage)vm.Current).NoImportantData = true; // Menu đổi ngay khi trả lời, không đợi mở lại trang.
+        Assert.Equal("Không có gì cần giữ", vm.Pages[3].Info);
+
+        // Nhánh xóa máy và hướng dẫn nằm trong mục cha; bấm lại mục cha thì quay về trang của mục.
+        ((DataPage)vm.Current).OpenLastResortCommand.Execute(null);
+        Settle(window);
+        Assert.Equal(Page.Data, vm.Navigation.Page);
+        Click("Dữ liệu và kết quả"); // Tên nhóm không phải là nút.
+        Assert.IsType<ErasePage>(vm.Current);
+        Click("Kiểm tra dữ liệu");
+        Assert.IsType<DataPage>(vm.Current);
+        Click("Phương án");
+        Assert.IsType<PlansPage>(vm.Current);
+        window.KeyPressQwerty(PhysicalKey.Digit2, RawInputModifiers.Control);
+        Assert.IsType<ClassifyPage>(vm.Current);
+        Settle(window);
+        menu.GetVisualDescendants().OfType<ListBoxItem>().Single(i => i.IsSelected).Focus();
+        Press(window, PhysicalKey.ArrowDown); // Đi bằng phím mũi tên thì con trỏ ở lại menu.
+        Assert.IsType<PlansPage>(vm.Current);
+        Assert.True(menu.IsKeyboardFocusWithin);
+
+        // Thời hạn 72 giờ luôn thấy được, kể cả khi hẹp và thanh trên chỉ còn một dòng.
+        var s = StartFresh(vm);
+        s.Set(Question.IosVersion, Answer.Ios17Plus);
+        s.Set(Question.Screen, Answer.ScreenLock);
+        s.Set(Question.CodeChange, Answer.ChangedKnownTime);
+        s.Set(Question.RemembersOldCode, Answer.Yes);
+        s.Set(Question.OldCodeRemoved, Answer.No);
+        s.SetCodeChangedAt(vm.Now.AddHours(-48));
+        vm.Go(Page.Plans);
+        foreach (var (width, compact) in new[] { (1100.0, false), (640.0, true) })
+        {
+            window.Width = width;
+            Settle(window);
+            Assert.Equal(compact ? 52 : 232, menu.Bounds.Width);
+            Assert.Equal(!compact, window.FindControl<Button>("CollapseButton")!.IsVisible);
+            Assert.Single(Visible<TextBlock>(window), t => t.Text == "Còn khoảng 24 giờ 0 phút");
+            Assert.All(Items(), i => Assert.False(string.IsNullOrEmpty(ControlAutomationPeer.CreatePeerForElement(i).GetName())));
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Every_step_has_its_own_color_and_stays_readable_in_light_and_dark()
+    {
+        static double Luminance(IBrush? brush)
+        {
+            double Channel(byte v) => v / 255.0 is var c && c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+            var color = ((ISolidColorBrush)brush!).Color;
+            return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
+        }
+        static double Contrast(IBrush? a, IBrush? b) => (Math.Max(Luminance(a), Luminance(b)) + 0.05) / (Math.Min(Luminance(a), Luminance(b)) + 0.05);
+
+        var vm = Create();
+        vm.StartSession(Platform.IPhone);
+        FillForErase(vm.Session!);
+        var window = Show(vm, 1100, 780);
+        var scroller = window.FindControl<ScrollViewer>("Scroller")!;
+        var display = window.FindControl<Button>("DisplayButton")!;
+        display.Flyout!.ShowAt(display);
+        Settle(window);
+        foreach (var (index, theme) in new[] { (2, ThemeVariant.Dark), (1, ThemeVariant.Light) })
+        {
+            window.FindControl<ListBox>("ThemeBox")!.SelectedIndex = index;
+            Settle(window);
+            Assert.Equal(theme, window.ActualThemeVariant);
+            IBrush Brush(string key) => (IBrush)window.FindResource(theme, key)!;
+            var hues = new HashSet<Color>();
+            foreach (var page in new[] { Page.Device, Page.Classify, Page.Plans, Page.Data, Page.Erase, Page.Result })
+            {
+                if (page == Page.Erase) ((DataPage)Open(vm, Page.Data)).OpenLastResortCommand.Execute(null);
+                else vm.Go(page);
+                Settle(window);
+                var solid = PageColor.GetSolid(scroller);
+                Assert.Same(Brush($"P.{vm.Navigation.Page}"), solid);
+                if (page != Page.Erase) Assert.True(hues.Add(((ISolidColorBrush)solid!).Color));
+                // Tiêu đề mục có thể nằm trên tờ nội dung, khối, thông báo hoặc cảnh báo.
+                foreach (var key in new[] { "W.Surface", "W.Panel", "W.Selected", "W.WarnTint" }) Assert.True(Contrast(solid, Brush(key)) >= 4.5, $"{page} {theme} {key}: {Contrast(solid, Brush(key)):0.00}");
+                foreach (var item in window.FindControl<ListBox>("Navigation")!.GetVisualDescendants().OfType<ListBoxItem>())
+                {
+                    var tile = item.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("tile"));
+                    var icon = tile.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(p => p.IsVisible);
+                    Assert.True(icon.Data!.Bounds.Height is > 8 and <= 20, $"{icon.Data.Bounds}");
+                    Assert.True(Contrast(tile.Background, icon.Fill) >= 4.5);
+                    if (item.IsSelected) Assert.True(Contrast(PageColor.GetTint(tile), Brush("W.Ink2")) >= 4.5, $"Dòng thông tin {page} {theme}");
+                }
+            }
+            Assert.Equal(5, hues.Count);
+        }
+        window.FindControl<ListBox>("ZoomBox")!.SelectedIndex = 1;
+        Assert.Equal(1.5, vm.Zoom);
         window.Close();
     }
 

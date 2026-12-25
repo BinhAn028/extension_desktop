@@ -42,8 +42,7 @@ internal static unsafe class WlanReader
             {
                 Ssid = ssid,
                 Bssid = ReadBssid(entry->dot11Bssid),
-                // Một số driver USB không báo RSSI thật (trả 0), khi đó suy ra từ phần trăm chất lượng.
-                RssiDbm = entry->lRssi is < 0 and > -120 ? entry->lRssi : ToDbm(entry->uLinkQuality),
+                RssiDbm = ToDbm(entry->lRssi, entry->uLinkQuality),
                 FrequencyMhz = mhz,
                 Beacon = beacon,
                 ProfileName = known ? network.Profile : null,
@@ -59,7 +58,7 @@ internal static unsafe class WlanReader
         ReadSsid(&attributes->dot11Ssid),
         ReadBssid(attributes->dot11Bssid),
         ToSecurity(attributes->dot11AuthAlgorithm, attributes->dot11CipherAlgorithm),
-        rssiDbm ?? ToDbm(attributes->wlanSignalQuality),
+        ToDbm(rssiDbm, attributes->wlanSignalQuality),
         attributes->ulRxRate / 1000.0,
         attributes->ulTxRate / 1000.0);
 
@@ -145,7 +144,8 @@ internal static unsafe class WlanReader
     private static string ReadBssid(byte* bssid) =>
         string.Join(':', new ReadOnlySpan<byte>(bssid, 6).ToArray().Select(b => b.ToString("X2")));
 
-    private static int ToDbm(uint quality) => ((int)Math.Min(quality, 100) / 2) - 100;
+    /// <summary>Một số driver USB không báo RSSI thật (trả 0), khi đó suy ra từ phần trăm chất lượng.</summary>
+    private static int ToDbm(int? rssi, uint quality) => rssi is < 0 and > -120 ? rssi.Value : ((int)Math.Min(quality, 100) / 2) - 100;
 
     /// <summary>Tham số là DOT11_AUTH_ALGORITHM và DOT11_CIPHER_ALGORITHM.</summary>
     private static WifiSecurity ToSecurity(uint auth, uint cipher) => auth switch

@@ -91,6 +91,9 @@ public partial class MainWindow : FluentWindow, IUserInteraction
         SetValue(IsCompactProperty, IsNarrow || ViewModel.Settings.CompactMenu);
     }
 
+    /// <summary>Tên nhóm nằm trong mục đầu nhóm nên phải chặn cú bấm trước khi ListBoxItem nhận được.</summary>
+    private void OnGroupPressed(object sender, System.Windows.Input.MouseButtonEventArgs e) => e.Handled = true;
+
     private void ApplyTheme() => App.ApplyTheme(ViewModel.Settings.Theme, this);
 
     private async void OnTick(object? sender, EventArgs e)

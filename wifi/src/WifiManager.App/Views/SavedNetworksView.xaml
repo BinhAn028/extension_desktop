@@ -14,10 +14,7 @@
       <ColumnDefinition Width="*" />
       <ColumnDefinition Width="308" />
     </Grid.ColumnDefinitions>
-    <StackPanel Grid.ColumnSpan="2" Margin="0,0,0,12">
-      <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
-      <TextBlock Style="{StaticResource Caption}" MinHeight="17"><Run Text="{Binding Summary, Mode=OneWay}" /></TextBlock>
-    </StackPanel>
+    <ContentControl Grid.ColumnSpan="2" Margin="0,0,0,12" Style="{StaticResource PageHeader}" Content="{Binding Summary}" />
 
     <Grid Grid.Row="1">
       <DataGrid Style="{StaticResource Table}" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}"
@@ -34,7 +31,7 @@
               </StackPanel>
             </DataTemplate></DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="Tình trạng" Width="176">
+          <DataGridTemplateColumn Header="Tình trạng" Width="156">
             <DataGridTemplateColumn.CellTemplate><DataTemplate>
               <StackPanel Orientation="Horizontal">
                 <controls:SignalGlyph Width="22" Height="22" Percent="{Binding SignalPercent}" Margin="0,0,10,0" AutomationProperties.Name="Cường độ sóng" />

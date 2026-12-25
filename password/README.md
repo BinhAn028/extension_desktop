@@ -24,7 +24,8 @@ Gói macOS tạo trên Linux hoặc Windows chưa được ký. Hãy ký và not
 
 ## Khi sửa đổi
 
-- **Giao diện:** theo [DESIGN.md](../theme/DESIGN.md). Màu và kiểu dáng chung nằm trong `theme/Theme.axaml`, phần riêng nằm trong `App.axaml`.
+- **Giao diện:** theo [DESIGN.md](../theme/DESIGN.md). Màu và kiểu dáng chung nằm trong `theme/Theme.axaml`, phần riêng nằm trong `App.axaml`, màu của từng bước trong `Colors.axaml`, biểu tượng trong `Icons.axaml`.
+- **Menu và thanh trên:** đọc từ phiên hiện tại. Mỗi khi một trang đổi dữ liệu phiên, gọi `MainViewModel.SessionChanged()`. `Ctrl+1` đến `Ctrl+5` mở từng bước, `Ctrl+B` thu gọn menu.
 - **Liên kết:** mọi địa chỉ nằm trong `Links.cs` và chỉ mở qua `LinkGate`. Trang có các bước xóa máy phải là `LinkKind.Erase`, kể cả khi trang còn nội dung khác.
 - **Quy tắc:** nội dung nằm trong `Rules.cs`, điều kiện nằm trong `Planner.cs`. Khi rà lại tài liệu hãng, cập nhật `Links.ReviewedOn`.
 - **Mở hướng dẫn xóa:** chỉ `EraseGuard` quyết định. Giao diện không tự kiểm tra điều kiện.

@@ -9,13 +9,14 @@
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaXaml Include="../../../theme/Theme.axaml" Link="Theme.axaml" />
+    <Compile Include="../../../theme/PageColor.cs" Link="PageColor.cs" />
     <AvaloniaResource Include="Assets/app.ico" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <ProjectReference Include="../DeviceRecovery.Core/DeviceRecovery.Core.csproj" />
   </ItemGroup>
 </Project>

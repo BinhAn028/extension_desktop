@@ -52,7 +52,7 @@ public sealed partial class SavedNetworksViewModel : PageViewModel
     private SavedRow? _selected;
 
     public SavedNetworksViewModel(WifiMonitor monitor, IUserInteraction user, IPasswordRevealer revealer)
-        : base("Mạng đã lưu", "Bookmark24")
+        : base("Mạng đã lưu", "Bookmark24", "Saved", "Thứ tự và mật khẩu")
     {
         _monitor = monitor;
         _user = user;
@@ -97,17 +97,26 @@ public sealed partial class SavedNetworksViewModel : PageViewModel
             return;
         }
 
+        IReadOnlyList<SavedProfile> profiles = [];
+        string? error = null;
         try
         {
-            Show(await Task.Run(() => _monitor.Client.GetSavedProfiles(adapter.Id)));
+            profiles = await Task.Run(() => _monitor.Client.GetSavedProfiles(adapter.Id));
         }
         catch (WlanException e)
         {
-            Show([]);
-            if (!quiet)
-            {
-                _user.Notify("Không đọc được mạng đã lưu", e.Message, isError: true);
-            }
+            error = e.Message;
+        }
+
+        if (_loadedFor != adapter.Id)
+        {
+            return; // Đã chuyển sang card khác, bỏ kết quả đến muộn.
+        }
+
+        Show(profiles);
+        if (error is not null && !quiet)
+        {
+            _user.Notify("Không đọc được mạng đã lưu", error, isError: true);
         }
     }
 
@@ -123,7 +132,7 @@ public sealed partial class SavedNetworksViewModel : PageViewModel
             Profiles = rows;
         }
 
-        Badge = rows.Count > 0 ? rows.Count.ToString() : "";
+        Info = rows.Count > 0 ? $"{rows.Count} mạng, {rows.Count(r => r.InRange)} trong tầm" : About;
         Summary = rows.Count == 0 ? "" : $"{rows.Count} mạng, {rows.Count(r => r.InRange)} đang trong tầm phủ. Windows tự nối vào mạng đứng trên trước.";
         Selected = Profiles.FirstOrDefault(p => p.Name == name) ?? Profiles.FirstOrDefault(p => p.IsConnected) ?? Profiles.FirstOrDefault();
     }

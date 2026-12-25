@@ -1,0 +1,179 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             xmlns:apps="using:DeviceManager.Core.Apps"
+             x:Class="DeviceManager.App.Views.AppsView"
+             x:DataType="vm:AppsPage">
+  <UserControl.Styles>
+    <!-- Độ rộng cột đặt ở ô chữ, để cột tự mất khi hẹp và nhường chỗ cho tên -->
+    <Style Selector="TextBlock.state"><Setter Property="Width" Value="130" /></Style>
+    <Style Selector="TextBlock.number">
+      <Setter Property="Width" Value="96" />
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow TextBlock.extra"><Setter Property="IsVisible" Value="False" /></Style>
+  </UserControl.Styles>
+  <TabControl Padding="0" SelectedIndex="{Binding Tab}">
+    <TabItem Header="Đang chạy">
+      <StackPanel Spacing="12" Margin="0,12,0,0">
+        <Border x:Name="WarningPanel" Classes="warning" IsVisible="{Binding HasWarnings}">
+          <StackPanel Spacing="4">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Xem đề xuất" Command="{Binding OpenSuggestionsCommand}" IsVisible="{Binding IsOverloaded}" Margin="12,0,0,0" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="label" Text="{Binding Headline}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Classes="muted small" Text="{Binding Numbers}" IsVisible="{Binding IsOverloaded}" />
+              </StackPanel>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Warned}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:AppRow">
+                  <DockPanel Margin="0,4,0,0">
+                    <Button DockPanel.Dock="Right" Content="Xem" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Xem {0}'}" Margin="12,0,0,0"
+                            Command="{Binding $parent[UserControl].((vm:AppsPage)DataContext).ShowCommand}" />
+                    <TextBlock VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Warning.Text, Mode=OneWay}" /></TextBlock>
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="muted small" Text="{Binding MoreWarnings}" IsVisible="{Binding MoreWarnings, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </Border>
+        <StackPanel Spacing="4">
+          <WrapPanel>
+            <TextBox Text="{Binding Text}" PlaceholderText="Lọc theo tên" MinWidth="200" AutomationProperties.Name="Lọc theo tên ứng dụng" />
+            <ComboBox ItemsSource="{Binding States}" SelectedItem="{Binding State}" MinWidth="170" AutomationProperties.Name="Trạng thái" />
+            <ComboBox ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" MinWidth="150" AutomationProperties.Name="Sắp xếp theo" />
+            <ToggleButton Content="Chỉ cảnh báo" IsChecked="{Binding OnlyWarnings}" Margin="0,0,8,8" />
+            <ToggleButton Content="Tạm dừng" IsChecked="{Binding IsPaused}" Margin="0,0,8,8" />
+          </WrapPanel>
+          <TextBlock Classes="muted small" Text="{Binding Status}" />
+        </StackPanel>
+        <StackPanel>
+        <Grid Classes="header" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
+          <TextBlock Text="Ứng dụng" />
+          <TextBlock Grid.Column="1" Classes="state extra" Text="Trạng thái" />
+          <TextBlock Grid.Column="2" Classes="number" Text="CPU trung vị" />
+          <TextBlock Grid.Column="3" Classes="number" Text="RAM riêng" />
+          <TextBlock Grid.Column="4" Classes="number extra" Text="Đọc" />
+          <TextBlock Grid.Column="5" Classes="number extra" Text="Ghi" />
+        </Grid>
+        <ListBox x:Name="Table" Classes="table" MaxHeight="420" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Ứng dụng đang chạy">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="vm:AppRow">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" AutomationProperties.Name="{Binding Spoken}">
+                <DockPanel Margin="0,0,12,0">
+                  <Border Classes="chip warn" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Classes="small" Text="{Binding Warning.Label}" />
+                  </Border>
+                  <TextBlock ToolTip.Tip="{Binding Title}"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" · " Foreground="{DynamicResource W.Ink2}" /><Run Text="{Binding Extra, Mode=OneWay}" Foreground="{DynamicResource W.Ink2}" /></TextBlock>
+                </DockPanel>
+                <TextBlock Grid.Column="1" Classes="muted state extra" Text="{Binding State}" />
+                <TextBlock Grid.Column="2" Classes="label number" Text="{Binding Cpu}" />
+                <TextBlock Grid.Column="3" Classes="label number" Text="{Binding Memory}" />
+                <TextBlock Grid.Column="4" Classes="muted number extra" Text="{Binding Read}" />
+                <TextBlock Grid.Column="5" Classes="muted number extra" Text="{Binding Write}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        </StackPanel>
+        <Border x:Name="DetailPanel" Classes="panel" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <StackPanel Spacing="8">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Bỏ chọn" Command="{Binding DeselectCommand}" Margin="12,0,0,0" />
+              <TextBlock Classes="subject" Text="{Binding Selected.Title}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="2" />
+            </DockPanel>
+            <StackPanel>
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                <TextBlock Grid.Column="1" Classes="muted small number" Text="Tức thời" />
+                <TextBlock Grid.Column="2" Classes="muted small number" Text="Trung vị" />
+                <TextBlock Grid.Column="3" Classes="muted small number" Text="Đỉnh" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Stats}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:StatLine">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                      <TextBlock Classes="muted" Text="{Binding Label}" />
+                      <TextBlock Grid.Column="1" Classes="number" Text="{Binding Now}" />
+                      <TextBlock Grid.Column="2" Classes="label number" Text="{Binding Median}" />
+                      <TextBlock Grid.Column="3" Classes="number" Text="{Binding Peak}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock Classes="muted small" Text="{Binding Source}" />
+            <TextBlock Text="{Binding Hint}" IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="muted" Text="{Binding KeepReason, StringFormat='Không yêu cầu đóng được: {0}'}" IsVisible="{Binding KeepReason, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <WrapPanel>
+              <Button Content="Yêu cầu đóng…" Command="{Binding CloseAppCommand}" />
+              <Button Content="Xem vị trí" Command="{Binding ShowInFolderCommand}" />
+            </WrapPanel>
+            <Expander Header="Từng tiến trình"><ItemsControl ItemsSource="{Binding Members}" /></Expander>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="muted small" Text="CPU tính trên toàn máy. Đọc và ghi mỗi giây gồm cả mạng và thiết bị. RAM riêng không tính phần dùng chung, nên cộng các dòng lại không ra tổng RAM hệ thống." />
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="Đã cài">
+      <StackPanel Spacing="12" Margin="0,12,0,0">
+        <TextBlock Text="{Binding InstalledText}" />
+        <WrapPanel>
+          <TextBox Text="{Binding InstalledFilter}" PlaceholderText="Lọc theo tên hoặc hãng" MinWidth="220" AutomationProperties.Name="Lọc ứng dụng đã cài" />
+          <Button Content="Gỡ trong Cài đặt Windows" Command="{Binding OpenSettingsCommand}" CommandParameter="ms-settings:appsfeatures" />
+          <Button Content="Đọc lại" Command="{Binding LoadInstalledCommand}" />
+        </WrapPanel>
+        <StackPanel>
+        <Grid Classes="header" ColumnDefinitions="*,220,140">
+          <TextBlock Text="Ứng dụng" />
+          <TextBlock Grid.Column="1" Text="Hãng" />
+          <TextBlock Grid.Column="2" Text="Kích thước" TextAlignment="Right" />
+        </Grid>
+        <ListBox x:Name="InstalledTable" Classes="table" MaxHeight="420" ItemsSource="{Binding ShownInstalled}" AutomationProperties.Name="Ứng dụng đã cài">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="apps:InstalledApp">
+              <Grid ColumnDefinitions="*,220,140">
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Publisher}" />
+                <TextBlock Grid.Column="2" Classes="label" Text="{Binding SizeText}" TextAlignment="Right" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        </StackPanel>
+      </StackPanel>
+    </TabItem>
+    <TabItem Header="Khởi động cùng máy">
+      <StackPanel Spacing="12" Margin="0,12,0,0">
+        <TextBlock Classes="label" Text="{Binding StartupText}" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock Classes="muted" Text="Device Manager chỉ đọc. Để tắt một mục, mở Cài đặt khởi động rồi gạt công tắc của mục đó; bật lại cũng ở đó. Nên giữ phần mềm diệt vi-rút và trình điều khiển." />
+        <WrapPanel>
+          <Button Classes="primary" Content="Mở Cài đặt khởi động" Command="{Binding OpenSettingsCommand}" CommandParameter="ms-settings:startupapps" />
+          <Button Content="Đọc lại" Command="{Binding LoadStartupCommand}" />
+        </WrapPanel>
+        <StackPanel>
+          <Grid Classes="header" ColumnDefinitions="*,130,90">
+            <TextBlock Text="Mục" />
+            <TextBlock Grid.Column="1" Text="Áp dụng cho" />
+            <TextBlock Grid.Column="2" Text="Trạng thái" />
+          </Grid>
+          <ListBox x:Name="StartupTable" Classes="table" MaxHeight="420" ItemsSource="{Binding Startup}" AutomationProperties.Name="Mục khởi động cùng máy">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="apps:StartupItem">
+                <Grid ColumnDefinitions="*,130,90">
+                  <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Classes="muted small" Text="{Binding Command}" ToolTip.Tip="{Binding Command}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Source}" />
+                  <TextBlock Grid.Column="2" Classes="label" Text="{Binding State}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </StackPanel>
+    </TabItem>
+  </TabControl>
+</UserControl>

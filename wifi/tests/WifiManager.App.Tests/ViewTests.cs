@@ -73,6 +73,57 @@ public class ViewTests
         }
     }
 
+    private static double Contrast(Brush? a, Brush? b)
+    {
+        static double Luminance(Brush? brush)
+        {
+            static double Channel(byte v) => v / 255.0 is var c && c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+            var color = Assert.IsType<SolidColorBrush>(brush).Color;
+            return (0.2126 * Channel(color.R)) + (0.7152 * Channel(color.G)) + (0.0722 * Channel(color.B));
+        }
+
+        var (x, y) = (Luminance(a), Luminance(b));
+        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+    }
+
+    /// <summary>Mỗi trang một màu, dùng thống nhất ở menu và trong trang, và chữ hay biểu tượng nào cũng đọc được trên nền của nó.</summary>
+    private static void AssertPageColor(MainWindow window, bool compact)
+    {
+        static Brush Resource(string key) => (Brush)Application.Current.Resources[key];
+        var page = window.ViewModel.Page;
+        var solid = PageColor.GetSolid(window.Sheet);
+        Assert.Same(Resource($"P.{page.ColorKey}"), solid);
+        Assert.All(new[] { "W.Surface", "W.Panel" }, key => Assert.True(Contrast(solid, Resource(key)) >= 4.5, $"{page.ColorKey} {key}"));
+        Assert.All(new[] { "W.Ink2", "W.Warn" }, key => Assert.True(Contrast(Resource(key), Resource($"P.{page.ColorKey}.Tint")) >= 4.5, $"{key} trên nền mục {page.ColorKey}"));
+        Assert.All(Descendants(window.Sheet).OfType<TextBlock>().Where(t => t.Style == Application.Current.Resources["Section"]), t => Assert.Same(solid, t.Foreground));
+
+        var items = Descendants(window.Navigation).OfType<ListBoxItem>().ToList();
+        Assert.Equal(window.ViewModel.Pages.Count, items.Count);
+        foreach (var item in items)
+        {
+            var entry = (ViewModels.PageViewModel)item.DataContext;
+            var icon = Assert.Single(Descendants(item).OfType<Wpf.Ui.Controls.SymbolIcon>());
+            var tile = (Border)VisualTreeHelper.GetParent(icon);
+            Assert.Same(Resource($"P.{entry.ColorKey}{(item.IsSelected ? "" : ".Tint")}"), tile.Background);
+            Assert.True(Contrast(tile.Background, icon.Foreground) >= 4.5, $"Biểu tượng {entry.ColorKey}");
+            var texts = Descendants(item).OfType<TextBlock>().Where(t => t.IsVisible && !icon.IsAncestorOf(t)).Select(t => t.Text);
+            Assert.Equal(compact ? [] : new[] { entry.Group, entry.Title, entry.Info }.OfType<string>(), texts);
+        }
+
+        Assert.Equal(compact ? 52 : 232, window.Sidebar.ActualWidth);
+    }
+
+    /// <summary>Thanh trên không được cắt nút quét hay chữ của việc đang chạy.</summary>
+    private static void AssertTopBarFits(MainWindow window)
+    {
+        var bar = window.TopBar;
+        var scan = Descendants(bar).OfType<Wpf.Ui.Controls.Button>().Single();
+        var left = scan.TranslatePoint(default, bar).X;
+        Assert.True(left + scan.ActualWidth <= bar.ActualWidth, "Nút Quét lại tràn khỏi thanh trên");
+        Assert.True(window.ActivityText.TranslatePoint(new Point(window.ActivityText.ActualWidth, 0), bar).X <= left, "Việc đang chạy bị nút quét che");
+        Assert.StartsWith("Cập nhật lúc ", window.ActivityText.Text);
+    }
+
     private static T OffScreen<T>(T window)
         where T : Window
     {
@@ -123,11 +174,24 @@ public class ViewTests
 
                 await Snapshot(window, $"{theme}-{vm.Pages.ToList().IndexOf(page)}");
                 AssertColumnsFit(window);
+                AssertPageColor(window, compact: false);
             }
+
+            AssertTopBarFits(window);
+
+            // Tên nhóm nằm trong mục đầu nhóm nhưng không phải là nút; phần còn lại của mục thì mở trang.
+            static void Press(UIElement target) => target.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = System.Windows.Input.Mouse.MouseDownEvent });
+            vm.Page = vm.Pages[0];
+            await Ui.Settle();
+            Press(Descendants(window.Navigation).OfType<TextBlock>().Single(t => t.Text == "Đo và phân tích"));
+            Assert.Same(vm.Pages[0], vm.Page);
+            Press(Descendants(window.Navigation).OfType<TextBlock>().Single(t => t.Text == "Phân tích kênh"));
+            Assert.Same(vm.Pages[1], vm.Page);
 
             vm.Settings.CompactMenu = true;
             Assert.True(window.IsCompact);
             await Snapshot(window, $"{theme}-compact");
+            AssertPageColor(window, compact: true);
             vm.Settings.CompactMenu = false;
             Assert.False(window.IsCompact);
 
@@ -138,6 +202,10 @@ public class ViewTests
             Assert.True(window.IsCompact);
             var levels = Descendants(window).OfType<DataGrid>().Single().Items.Cast<ViewModels.NetworkRow>().Select(r => r.RssiDbm).ToList();
             Assert.Equal(levels.OrderDescending(), levels); // Quay lại trang vẫn phải xếp theo sóng mạnh nhất.
+            AssertColumnsFit(window);
+            AssertTopBarFits(window);
+            vm.Page = vm.Pages[3];
+            await Snapshot(window, $"{theme}-narrow-saved");
             AssertColumnsFit(window);
 
             window.Close();

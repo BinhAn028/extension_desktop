@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:DeviceTools.Theme">
   <!--
     Theme chung cho các app Avalonia, theo DESIGN.md cùng thư mục. Mã màu W.* trùng với wifi/src/WifiManager.App/Themes.
     Đừng thêm style cho TextBox vào đây: password có test cấm tham chiếu tới ô nhập chữ. Đổi màu ô nhập bằng khóa TextControl*.
@@ -12,6 +13,12 @@
       <x:Double x:Key="TabItemHeaderFontSize">14</x:Double>
       <x:Double x:Key="TabItemMinHeight">34</x:Double>
       <x:Double x:Key="ToolTipContentThemeFontSize">12.5</x:Double>
+      <!-- Biểu tượng của khung: Fluent UI System Icons của Microsoft, giấy phép MIT, cỡ 20. -->
+      <StreamGeometry x:Key="Icon.Desktop">M4 2C2.89543 2 2 2.89543 2 4V13C2 14.1046 2.89543 15 4 15H7V17H5.5C5.22386 17 5 17.2239 5 17.5C5 17.7761 5.22386 18 5.5 18H14.5C14.7761 18 15 17.7761 15 17.5C15 17.2239 14.7761 17 14.5 17H13V15H16C17.1046 15 18 14.1046 18 13V4C18 2.89543 17.1046 2 16 2H4ZM12 15V17H8V15H12ZM3 4C3 3.44772 3.44772 3 4 3H16C16.5523 3 17 3.44772 17 4V13C17 13.5523 16.5523 14 16 14H4C3.44772 14 3 13.5523 3 13V4Z</StreamGeometry>
+      <StreamGeometry x:Key="Icon.Phone">M9 14C8.72386 14 8.5 14.2239 8.5 14.5C8.5 14.7761 8.72386 15 9 15H11C11.2761 15 11.5 14.7761 11.5 14.5C11.5 14.2239 11.2761 14 11 14H9ZM7 2C5.89543 2 5 2.89543 5 4V16C5 17.1046 5.89543 18 7 18H13C14.1046 18 15 17.1046 15 16V4C15 2.89543 14.1046 2 13 2H7ZM6 4C6 3.44772 6.44772 3 7 3H13C13.5523 3 14 3.44772 14 4V16C14 16.5523 13.5523 17 13 17H7C6.44772 17 6 16.5523 6 16V4Z</StreamGeometry>
+      <StreamGeometry x:Key="Icon.Display">M10 3C13.866 3 17 6.13401 17 10C17 13.866 13.866 17 10 17V3ZM10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2Z</StreamGeometry>
+      <StreamGeometry x:Key="Icon.Collapse">M10.8211 10.5H14.5C14.7761 10.5 15 10.2761 15 10C15 9.72386 14.7761 9.5 14.5 9.5H10.8211L11.8196 8.6263C12.0274 8.44445 12.0485 8.12857 11.8666 7.92075C11.6848 7.71294 11.3689 7.69188 11.1611 7.87372L9.1611 9.62372C9.0526 9.71866 8.99036 9.85583 8.99036 10C8.99036 10.1442 9.0526 10.2814 9.1611 10.3763L11.1611 12.1263C11.3689 12.3081 11.6848 12.2871 11.8666 12.0793C12.0485 11.8714 12.0274 11.5556 11.8196 11.3737L10.8211 10.5ZM4 4C2.89543 4 2 4.89543 2 6V14C2 15.1046 2.89543 16 4 16H16C17.1046 16 18 15.1046 18 14V6C18 4.89543 17.1046 4 16 4H4ZM3 6C3 5.44772 3.44772 5 4 5H7L7 15H4C3.44772 15 3 14.5523 3 14V6ZM8 15L8 5H16C16.5523 5 17 5.44772 17 6V14C17 14.5523 16.5523 15 16 15H8Z</StreamGeometry>
+      <StreamGeometry x:Key="Icon.Expand">M13.179 10.5L12.1805 11.3737C11.9727 11.5556 11.9516 11.8714 12.1335 12.0793C12.3153 12.2871 12.6312 12.3081 12.839 12.1263L14.839 10.3763C14.9475 10.2814 15.0098 10.1442 15.0098 10C15.0098 9.85583 14.9475 9.71866 14.839 9.62372L12.839 7.87372C12.6312 7.69188 12.3153 7.71294 12.1335 7.92075C11.9516 8.12857 11.9727 8.44445 12.1805 8.62629L13.1791 9.50001L9.5 9.50001C9.22386 9.50001 9 9.72387 9 10C9 10.2762 9.22386 10.5 9.5 10.5L13.179 10.5ZM2 14C2 15.1046 2.89543 16 4 16H16C17.1046 16 18 15.1046 18 14V6C18 4.89543 17.1046 4 16 4H4C2.89543 4 2 4.89543 2 6V14ZM4 15C3.44771 15 3 14.5523 3 14L3 6C3 5.44772 3.44771 5 4 5H7L7 15H4ZM8 15L8 5L16 5C16.5523 5 17 5.44771 17 6L17 14C17 14.5523 16.5523 15 16 15L8 15Z</StreamGeometry>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="W.Chrome" Color="#E8EFFC" />
@@ -28,9 +35,6 @@
           <SolidColorBrush x:Key="W.Ink2" Color="#596070" />
           <SolidColorBrush x:Key="W.Hover" Color="#F3F4F7" />
           <SolidColorBrush x:Key="W.Selected" Color="#E9EBEF" />
-          <SolidColorBrush x:Key="W.NavHover" Color="#D9E4FA" />
-          <SolidColorBrush x:Key="W.NavSelected" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="W.NavLine" Color="#C5D4F2" />
           <SolidColorBrush x:Key="W.Track" Color="#E3E5EA" />
           <SolidColorBrush x:Key="W.Thumb" Color="#FFFFFF" />
           <SolidColorBrush x:Key="W.Good" Color="#147A3D" />
@@ -90,9 +94,6 @@
           <SolidColorBrush x:Key="W.Ink2" Color="#A3A9B6" />
           <SolidColorBrush x:Key="W.Hover" Color="#22252A" />
           <SolidColorBrush x:Key="W.Selected" Color="#2C3037" />
-          <SolidColorBrush x:Key="W.NavHover" Color="#1A2236" />
-          <SolidColorBrush x:Key="W.NavSelected" Color="#1D2B4A" />
-          <SolidColorBrush x:Key="W.NavLine" Color="#34456E" />
           <SolidColorBrush x:Key="W.Track" Color="#31353D" />
           <SolidColorBrush x:Key="W.Thumb" Color="#3A3F48" />
           <SolidColorBrush x:Key="W.Good" Color="#5CC98A" />
@@ -383,4 +384,91 @@
   </Style>
   <Style Selector="ListBoxItem Path.filled, ListBoxItem:selected Path.regular"><Setter Property="IsVisible" Value="False" /></Style>
   <Style Selector="ListBoxItem:selected Path.filled"><Setter Property="IsVisible" Value="True" /></Style>
+
+  <!-- Khung: nút thiết bị, nhóm thông tin ở thanh trên và nút cuối menu -->
+  <Style Selector="TextBlock.line">
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.attention"><Setter Property="Foreground" Value="{DynamicResource W.Warn}" /></Style>
+  <Style Selector="Border.fact">
+    <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="Margin" Value="8,3,0,3" />
+  </Style>
+  <Style Selector="Border.fact > StackPanel"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+  <!-- Hẹp thì kết nối và quyền dồn vào dòng dưới tên thiết bị, vẫn luôn hiện -->
+  <Style Selector="TextBlock.tight, Border.tight TextBlock.wide, Border.tight Border.wide"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Border.tight TextBlock.tight"><Setter Property="IsVisible" Value="True" /></Style>
+  <Style Selector="Button.danger"><Setter Property="Foreground" Value="{DynamicResource W.Bad}" /></Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource W.Bad}" /></Style>
+  <Style Selector="Button.nav">
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="7,3" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.nav:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource W.Hover}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink}" />
+  </Style>
+  <!-- Chỉ ẩn chữ của chính nút: bảng xổ cũng là con của nút nên không dùng bộ chọn rộng hơn -->
+  <Style Selector="Button.nav.compact > DockPanel > TextBlock"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Button.nav.compact"><Setter Property="Padding" Value="3" /></Style>
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="MaxWidth" Value="800" />
+    <Setter Property="Background" Value="{DynamicResource W.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.LineStrong}" />
+  </Style>
+  <Style Selector="ListBox.segment">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource W.Selected}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="ListBox.segment ListBoxItem">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="14,4" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Ink2}" />
+  </Style>
+  <Style Selector="ListBox.segment ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource W.Thumb}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource W.LineStrong}" />
+    <Setter Property="Foreground" Value="{DynamicResource W.Accent}" />
+  </Style>
+
+  <!-- Tên của một thẻ, và nhãn trạng thái -->
+  <Style Selector="TextBlock.subject">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="LineHeight" Value="23" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.chip.good"><Setter Property="Background" Value="{DynamicResource W.GoodTint}" /></Style>
+  <Style Selector="Border.chip.good TextBlock"><Setter Property="Foreground" Value="{DynamicResource W.Good}" /></Style>
+  <Style Selector="Border.chip.bad"><Setter Property="Background" Value="{DynamicResource W.BadTint}" /></Style>
+  <Style Selector="Border.chip.bad TextBlock"><Setter Property="Foreground" Value="{DynamicResource W.Bad}" /></Style>
+
+  <!-- Màu theo trang -->
+  <Style Selector="Border.tile.page">
+    <Setter Property="Background" Value="{Binding $self.(theme:PageColor.Tint)}" />
+    <Setter Property="TextElement.Foreground" Value="{Binding $self.(theme:PageColor.Solid)}" />
+  </Style>
+  <Style Selector="Border.tile.page.strong, ListBox.menu ListBoxItem:selected Border.tile.page">
+    <Setter Property="Background" Value="{Binding $self.(theme:PageColor.Solid)}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource W.OnAccent}" />
+  </Style>
+  <Style Selector="ListBox.menu ListBoxItem:selected Border.item"><Setter Property="Background" Value="{Binding $self.(theme:PageColor.Tint)}" /></Style>
+  <Style Selector="ScrollViewer#Scroller TextBlock.heading"><Setter Property="Foreground" Value="{Binding $self.(theme:PageColor.Solid)}" /></Style>
 </Styles>

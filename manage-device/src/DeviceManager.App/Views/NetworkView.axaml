@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeviceManager.App.ViewModels"
+             xmlns:net="using:DeviceManager.Core.Network"
+             x:Class="DeviceManager.App.Views.NetworkView"
+             x:DataType="vm:NetworkPage">
+  <StackPanel Spacing="12">
+    <Border Classes="panel">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="heading" Text="Đường truyền đang dùng" AutomationProperties.HeadingLevel="2" />
+        <ItemsControl ItemsSource="{Binding Link}" />
+        <TextBlock Classes="muted small" Text="{Binding LinkSources}" IsVisible="{Binding LinkSources, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Content="Đọc lại" Command="{Binding LoadLinkCommand}" />
+      </StackPanel>
+    </Border>
+    <Border Classes="panel">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="Kiểm tra từng bước" AutomationProperties.HeadingLevel="2" />
+        <TextBlock Classes="muted" Text="Khi bạn bấm chạy, máy gửi vài yêu cầu nhỏ (dưới 100 KiB) tới router và tới đích dưới đây. Đích sẽ thấy địa chỉ IP của bạn." />
+        <TextBox Text="{Binding Target}" AutomationProperties.Name="Đích kiểm tra" />
+        <Button Classes="primary" Content="Chạy kiểm tra" Command="{Binding RunCommand}" />
+        <TextBlock Classes="label" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock Text="{Binding Change}" IsVisible="{Binding Change, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel IsVisible="{Binding HasReport}" Spacing="8">
+          <ItemsControl ItemsSource="{Binding Report.Steps}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="net:StepResult">
+                <Grid ColumnDefinitions="200,90,90,*" Margin="0,4">
+                  <TextBlock Classes="label" Text="{Binding Name}" />
+                  <TextBlock Grid.Column="1" Text="{Binding StatusText}" />
+                  <TextBlock Grid.Column="2" Text="{Binding TimeText}" />
+                  <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Detail}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding Report.Lan.Text, FallbackValue='Không đọc được địa chỉ router nên chưa đo mạng nội bộ.', TargetNullValue='Không đọc được địa chỉ router nên chưa đo mạng nội bộ.'}" />
+          <TextBlock Text="{Binding Report.Internet.Text, FallbackValue='Chưa đo được độ trễ ra ngoài vì không phân giải được tên.', TargetNullValue='Chưa đo được độ trễ ra ngoài vì không phân giải được tên.'}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <Border Classes="panel">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="heading" Text="Tốc độ tải" AutomationProperties.HeadingLevel="2" />
+        <TextBlock Classes="muted" Text="{Binding SpeedCost}" />
+        <Button Content="Đo tốc độ…" Command="{Binding AskSpeedCommand}" IsVisible="{Binding !AsksSpeed}" />
+        <WrapPanel IsVisible="{Binding AsksSpeed}">
+          <Button Classes="primary" Content="Đồng ý và bắt đầu đo" Command="{Binding RunSpeedCommand}" />
+          <Button Content="Hủy" Command="{Binding CancelSpeedCommand}" />
+        </WrapPanel>
+        <TextBlock Text="{Binding SpeedStatus}" AutomationProperties.LiveSetting="Polite" />
+        <ItemsControl ItemsSource="{Binding Speeds}">
+          <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="label" Text="{Binding}" /></DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

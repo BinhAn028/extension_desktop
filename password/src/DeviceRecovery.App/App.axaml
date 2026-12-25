@@ -5,6 +5,10 @@
              RequestedThemeVariant="Default">
   <Application.Resources>
     <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Icons.axaml" />
+        <ResourceInclude Source="/Colors.axaml" />
+      </ResourceDictionary.MergedDictionaries>
       <x:String x:Key="StringDatePickerDayText">ngày</x:String>
       <x:String x:Key="StringDatePickerMonthText">tháng</x:String>
       <x:String x:Key="StringDatePickerYearText">năm</x:String>
@@ -16,5 +20,10 @@
     <!-- Theme chung ở thư mục theme/, theo DESIGN.md. Ở đây chỉ để phần riêng của app. -->
     <StyleInclude Source="/Theme.axaml" />
     <Style Selector="ComboBox"><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+    <!-- Bước chưa mở được vì chưa chọn thiết bị -->
+    <Style Selector="ListBox.menu ListBoxItem:disabled Border.item"><Setter Property="Opacity" Value="0.5" /></Style>
+    <!-- Lề của tờ nội dung; hẹp thì bớt lề để nhường chỗ cho chữ -->
+    <Style Selector="StackPanel.sheet"><Setter Property="Margin" Value="28,22,28,20" /></Style>
+    <Style Selector="StackPanel.sheet.tight"><Setter Property="Margin" Value="12,16" /></Style>
   </Application.Styles>
 </Application>

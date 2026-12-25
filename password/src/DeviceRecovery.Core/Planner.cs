@@ -5,7 +5,7 @@ public sealed record Condition(string Text, Answer State, string WhyNot);
 
 public sealed record Proposal(
     Rule Rule, RiskLabel Label, string Reason, IReadOnlyList<Condition> Conditions,
-    DateTimeOffset? Deadline, bool Paused, IReadOnlyList<Step> Steps);
+    DateTimeOffset? Deadline, bool Paused, IReadOnlyList<Step> Steps, bool TimeLimited = false);
 
 public sealed record Rejection(Rule Rule, IReadOnlyList<string> Reasons);
 
@@ -13,7 +13,10 @@ public sealed record Rejection(Rule Rule, IReadOnlyList<string> Reasons);
 /// <param name="MustStop">Luồng khóa màn hình dừng ở đây: máy của tổ chức, sai loại mã, hoặc cần xác minh quyền sở hữu.</param>
 public sealed record Plan(
     IReadOnlyList<Proposal> Active, IReadOnlyList<Rejection> Rejected, IReadOnlyList<Question> Missing,
-    DateTimeOffset? Deadline, bool MustStop);
+    DateTimeOffset? Deadline, bool MustStop)
+{
+    public bool HasTimeLimit => Active.Any(p => p.TimeLimited);
+}
 
 /// <summary>Chọn và xếp phương án theo mục 3 SRS. Hàm thuần: cùng phiên và cùng thời điểm luôn cho cùng kết quả.</summary>
 public static class Planner
@@ -87,27 +90,34 @@ public static class Planner
         {
             if (s.Get(Question.Brand) is not (Answer.Samsung or Answer.Unknown))
                 b.Reject(Rules.GalaxyPreviousLock, "Máy không phải Samsung Galaxy, nên không áp dụng quy tắc 72 giờ của Samsung.");
+            // Galaxy chưa rõ One UI thì mã cũ vẫn có thể dùng được, nên phải báo hạn như iPhone (mục 3.1, bước 3).
+            var (within, deadline) = OldCodeWindow(b);
+            var mayExpire = s.Get(Question.Brand) == Answer.Samsung && within != Answer.No
+                && s.Get(Question.RemembersOldCode) != Answer.No && s.Get(Question.OldCodeRemoved) != Answer.Yes;
             b.Add(Rules.AndroidCheckModel, RiskLabel.NeedsMoreChecking, s.Get(Question.Brand) switch
             {
                 Answer.Samsung => "Chưa rõ máy có One UI 6.1 trở lên không.",
                 Answer.Unknown => "Chưa rõ máy của hãng nào.",
                 _ => "Mỗi hãng Android có cách hỗ trợ riêng, cần đối chiếu đúng dòng máy.",
-            });
+            }, deadline: mayExpire ? deadline : null, timeLimited: mayExpire);
         }
         b.AddIfNothingLeft(Rules.AndroidCheckBackup);
+    }
+
+    /// <summary>Còn trong 72 giờ không, kèm hạn ước tính nếu biết lúc đổi mã.</summary>
+    private static (Answer Within, DateTimeOffset? Deadline) OldCodeWindow(Builder b)
+    {
+        var s = b.Session;
+        if (s.Get(Question.CodeChange) == Answer.NotRecently) return (Answer.No, null);
+        if (s.Get(Question.CodeChange) != Answer.ChangedKnownTime || s.CodeChangedAt is not { } changed || changed > b.Now) return (Answer.Unknown, null);
+        return b.Now < changed + OldCodeLifetime ? (Answer.Yes, changed + OldCodeLifetime) : (Answer.No, null);
     }
 
     /// <summary>Dùng mã cũ trong 72 giờ, chung cho iPhone và Galaxy. Hạn thật do thiết bị quyết định.</summary>
     private static void OldCode(Builder b, Rule rule, Rule? checkRule, Condition version)
     {
         var s = b.Session;
-        DateTimeOffset? deadline = null;
-        var within = s.Get(Question.CodeChange) == Answer.NotRecently ? Answer.No : Answer.Unknown;
-        if (s.Get(Question.CodeChange) == Answer.ChangedKnownTime && s.CodeChangedAt is { } changed && changed <= b.Now)
-        {
-            within = b.Now < changed + OldCodeLifetime ? Answer.Yes : Answer.No;
-            if (within == Answer.Yes) deadline = changed + OldCodeLifetime;
-        }
+        var (within, deadline) = OldCodeWindow(b);
         Condition[] conditions =
         [
             version,
@@ -240,13 +250,13 @@ public static class Planner
                 conditions, deadline);
         }
 
-        public void Add(Rule rule, RiskLabel label, string reason, IReadOnlyList<Condition>? conditions = null, DateTimeOffset? deadline = null)
+        public void Add(Rule rule, RiskLabel label, string reason, IReadOnlyList<Condition>? conditions = null, DateTimeOffset? deadline = null, bool timeLimited = false)
         {
             if (!rule.AssessmentOnly && session.WasTried(rule.Id)) return;
             var paused = rule.EntersCode && session.Get(Question.Waiting) == Answer.Yes;
             _active.Add(new Proposal(rule, label,
                 paused ? "Tạm dừng vì máy đang bắt chờ. " + reason : reason,
-                conditions ?? [], deadline, paused, paused ? [] : rule.Steps(session)));
+                conditions ?? [], deadline, paused, paused ? [] : rule.Steps(session), timeLimited || rule.TimeLimited));
         }
 
         public void Reject(Rule rule, params string[] reasons) => _rejected.Add(new Rejection(rule, reasons));
@@ -262,7 +272,7 @@ public static class Planner
             var ordered = _active
                 .OrderBy(p => p.Rule == Rules.WaitItOut ? 0 : p.Rule == Rules.BackUpWhileOpen ? 1 : 2)
                 .ThenBy(p => p.Label == RiskLabel.MayLosePartOfData)
-                .ThenBy(p => !p.Rule.TimeLimited)
+                .ThenBy(p => !p.TimeLimited)
                 .ThenBy(p => p.Deadline ?? DateTimeOffset.MaxValue)
                 .ThenBy(p => p.Label)
                 .ThenBy(p => p.Steps.Count)

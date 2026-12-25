@@ -143,20 +143,20 @@ public class ViewModelTests
         return vm;
     }
 
-    private static string Badge(MainViewModel vm, string title) => vm.Pages.Single(p => p.Title == title).Badge;
+    private static string Info(MainViewModel vm, string title) => vm.Pages.Single(p => p.Title == title).Info;
 
     [Fact]
     public Task Menu_shows_counts_without_opening_the_pages() => Ui.Run(async () =>
     {
-        _client.AccessPoints.AddRange([Home, Home with { Bssid = "10:AA:BB:CC:DD:09" }, Ap("Quán", "02:00:00:00:01:00", 1)]);
+        _client.AccessPoints.AddRange([Home with { ProfileName = "Nhà" }, Home with { Bssid = "10:AA:BB:CC:DD:09" }, Ap("Quán", "02:00:00:00:01:00", 1)]);
         _client.Profiles.Add(("Nhà", Profile("Nhà")));
         var vm = await Main();
-        for (var i = 0; i < 100 && Badge(vm, "Mạng đã lưu") == ""; i++)
+        for (var i = 0; i < 100 && !Info(vm, "Mạng đã lưu").StartsWith('1'); i++)
         {
             await Task.Delay(20, TestContext.Current.CancellationToken);
         }
 
-        Assert.Equal(("2", "1", ""), (Badge(vm, "Mạng xung quanh"), Badge(vm, "Mạng đã lưu"), Badge(vm, "Phân tích kênh")));
+        Assert.Equal(("2 mạng quanh đây", "1 mạng, 1 trong tầm", "Tìm kênh vắng nhất"), (Info(vm, "Mạng xung quanh"), Info(vm, "Mạng đã lưu"), Info(vm, "Phân tích kênh")));
     });
 
     [Fact]
@@ -169,10 +169,11 @@ public class ViewModelTests
         var vm = await Main();
 
         var channels = vm.Pages.Single(p => p.Title == "Phân tích kênh");
-        Assert.Equal(("Nên đổi", true), (channels.Badge, channels.IsHint));
+        Assert.True(channels.IsHint);
+        Assert.StartsWith("Nên đổi sang kênh ", channels.Info);
         _client.Connection = null;
         await vm.Monitor.RefreshAsync(scan: false);
-        Assert.Equal(("", false), (channels.Badge, channels.IsHint));
+        Assert.Equal(("Tìm kênh vắng nhất", false), (channels.Info, channels.IsHint));
     });
 
     [Fact]
@@ -295,6 +296,34 @@ public class ViewModelTests
 
         Assert.Null(monitor.Problem);
         Assert.Equal(adapter, monitor.SelectedInterface);
+
+        // Đổi card khi danh sách của card cũ còn đang đọc: kết quả đến muộn không được đè lên card mới.
+        monitor.Updated -= updated.SetResult;
+        var second = new WlanInterface(Guid.NewGuid(), "USB", false);
+        _client.Interfaces.Add(second);
+        _client.Profiles.Add(("Card cũ", Profile("Card cũ")));
+        await monitor.RefreshAsync(scan: false);
+        using var gate = new ManualResetEventSlim();
+        _client.OnGetSavedProfiles = id =>
+        {
+            if (id == adapter.Id)
+            {
+                gate.Wait(TimeSpan.FromSeconds(5));
+            }
+        };
+        var saved = new SavedNetworksViewModel(monitor, _user, new FakeRevealer(true));
+        var late = saved.ActivateAsync();
+        await Task.Delay(200); // Để card cũ kịp đọc danh sách của nó.
+        _client.Profiles[0] = ("Card mới", Profile("Card mới"));
+        monitor.SelectedInterface = second;
+        for (var i = 0; i < 100 && saved.Profiles.Count == 0; i++)
+        {
+            await Task.Delay(20);
+        }
+
+        gate.Set();
+        await late;
+        Assert.Equal("Card mới", Assert.Single(saved.Profiles).Name);
     });
 
     [Theory]

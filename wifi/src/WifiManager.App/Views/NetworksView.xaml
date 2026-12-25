@@ -18,13 +18,7 @@
       <ColumnDefinition Width="308" />
     </Grid.ColumnDefinitions>
 
-    <DockPanel Grid.ColumnSpan="2" Margin="0,0,0,14">
-      <ui:Button DockPanel.Dock="Right" Content="Quét lại" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding ScanCommand}" ToolTip="F5" VerticalAlignment="Center" />
-      <StackPanel>
-        <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" MinHeight="17" />
-      </StackPanel>
-    </DockPanel>
+    <ContentControl Grid.ColumnSpan="2" Margin="0,0,0,14" Style="{StaticResource PageHeader}" Content="{Binding Summary}" />
 
     <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,12">
       <ui:TextBox DockPanel.Dock="Right" Width="280" PlaceholderText="Tìm theo tên hoặc BSSID" AutomationProperties.Name="Tìm mạng"

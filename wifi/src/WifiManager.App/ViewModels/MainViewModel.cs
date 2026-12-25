@@ -31,20 +31,32 @@ public sealed partial class MainViewModel : ObservableObject
         _user = user;
         Monitor = monitor;
         Settings = new SettingsViewModel(settingsPath, user) { IsFooter = true, Shortcut = "Ctrl+5" };
-        _quality = new QualityViewModel(monitor, probe, () => Settings.Current) { Shortcut = "Ctrl+3" };
+        _quality = new QualityViewModel(monitor, probe, () => Settings.Current) { Shortcut = "Ctrl+3", IsLast = true };
         Pages =
         [
-            new NetworksViewModel(monitor, user) { Shortcut = "Ctrl+1" },
-            new ChannelsViewModel(monitor) { Shortcut = "Ctrl+2" },
+            new NetworksViewModel(monitor, user) { Shortcut = "Ctrl+1", IsFirst = true, IsLast = true },
+            new ChannelsViewModel(monitor) { Shortcut = "Ctrl+2", Group = "Đo và phân tích", IsFirst = true },
             _quality,
-            new SavedNetworksViewModel(monitor, user, revealer) { Shortcut = "Ctrl+4" },
+            new SavedNetworksViewModel(monitor, user, revealer) { Shortcut = "Ctrl+4", IsFirst = true, IsLast = true },
             Settings,
         ];
         _page = Pages[0];
         monitor.Updated += Update;
+        monitor.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(WifiMonitor.IsScanning))
+            {
+                OnPropertyChanged(nameof(Activity));
+            }
+        };
     }
 
     public WifiMonitor Monitor { get; }
+
+    /// <summary>Việc đang chạy, hoặc số liệu đang hiện được đọc lúc nào.</summary>
+    public string Activity => Monitor.IsScanning ? "Đang quét…"
+        : Monitor.LastUpdate is { } time ? $"Cập nhật lúc {time:HH:mm:ss}"
+        : "Chưa quét lần nào";
 
     public SettingsViewModel Settings { get; }
 
@@ -95,6 +107,7 @@ public sealed partial class MainViewModel : ObservableObject
             : Monitor.Problem is null ? "Chọn một mạng để kết nối" : "Wi-Fi chưa sẵn sàng";
         ConnectionSignal = connection is null ? "" : $"{connection.RssiDbm} dBm";
         ConnectionPercent = connection is null ? 0 : Signal.ToPercent(connection.RssiDbm);
+        OnPropertyChanged(nameof(Activity));
     }
 
     partial void OnPageChanged(PageViewModel value) => _ = value.ActivateAsync();

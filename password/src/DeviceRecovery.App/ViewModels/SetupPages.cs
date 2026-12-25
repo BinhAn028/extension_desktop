@@ -21,13 +21,14 @@ public sealed partial class DevicePage : PageViewModel
     }
 
     public override string Title => "Chọn thiết bị";
+    public override Page Section => Page.Device;
     public ChoiceGroup Platforms { get; }
     public bool HasSession => Main.Session is not null;
 
     public bool KeepDataOnly
     {
         get => Main.Session?.KeepDataOnly ?? true;
-        set { Main.Session?.SetKeepDataOnly(value); OnPropertyChanged(); }
+        set { Main.Session?.SetKeepDataOnly(value); OnPropertyChanged(); Main.SessionChanged(); }
     }
 
     private ChoiceOption Choice(Platform platform, string label) => new(label, nameof(Platform),
@@ -36,7 +37,7 @@ public sealed partial class DevicePage : PageViewModel
 
     private void Load()
     {
-        Questions = Main.Session is { } session ? new QuestionList(session, Core.Questions.IsDeviceSetup, () => { }) : null;
+        Questions = Main.Session is { } session ? new QuestionList(session, Core.Questions.IsDeviceSetup, Main.SessionChanged) : null;
         Platforms.Refresh();
         OnPropertyChanged(nameof(HasSession));
         OnPropertyChanged(nameof(KeepDataOnly));
@@ -63,6 +64,7 @@ public sealed partial class ClassifyPage : PageViewModel
     }
 
     public override string Title => "Xác định loại khóa";
+    public override Page Section => Page.Classify;
     public QuestionList Questions { get; }
     public bool AsksChangeTime => _session.Get(Question.CodeChange) == Answer.ChangedKnownTime;
     public DateTimeOffset MinDate => Main.Now.AddYears(-1);
@@ -89,6 +91,7 @@ public sealed partial class ClassifyPage : PageViewModel
             if (candidate <= Main.Now) changed = candidate;
         }
         _session.SetCodeChangedAt(changed);
+        Main.SessionChanged();
         OnPropertyChanged(nameof(ChangeDate));
         OnPropertyChanged(nameof(ChangeTime));
         OnPropertyChanged(nameof(ChangeTimeText));
@@ -97,6 +100,7 @@ public sealed partial class ClassifyPage : PageViewModel
     private void OnAnswered()
     {
         if (!AsksChangeTime) (_date, _time) = (null, null);
+        Main.SessionChanged();
         OnPropertyChanged(nameof(AsksChangeTime));
         OnPropertyChanged(nameof(ChangeDate));
         OnPropertyChanged(nameof(ChangeTime));

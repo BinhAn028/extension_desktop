@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Màu riêng của password: P.{Page} là màu của trang, .Tint là nền nhạt đi kèm. Mọi màu khác là W.* trong theme/Theme.axaml. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="P.Device" Color="#1D4ED8" />
+      <SolidColorBrush x:Key="P.Device.Tint" Color="#E3ECFE" />
+      <SolidColorBrush x:Key="P.Classify" Color="#7C3AED" />
+      <SolidColorBrush x:Key="P.Classify.Tint" Color="#EDE6FE" />
+      <SolidColorBrush x:Key="P.Plans" Color="#BE185D" />
+      <SolidColorBrush x:Key="P.Plans.Tint" Color="#FDE3EE" />
+      <SolidColorBrush x:Key="P.Data" Color="#0F766E" />
+      <SolidColorBrush x:Key="P.Data.Tint" Color="#D6F3EF" />
+      <SolidColorBrush x:Key="P.Result" Color="#4338CA" />
+      <SolidColorBrush x:Key="P.Result.Tint" Color="#E4E5FD" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="P.Device" Color="#82AEFF" />
+      <SolidColorBrush x:Key="P.Device.Tint" Color="#1D2B4A" />
+      <SolidColorBrush x:Key="P.Classify" Color="#B79CFF" />
+      <SolidColorBrush x:Key="P.Classify.Tint" Color="#30264F" />
+      <SolidColorBrush x:Key="P.Plans" Color="#FF8FBD" />
+      <SolidColorBrush x:Key="P.Plans.Tint" Color="#472037" />
+      <SolidColorBrush x:Key="P.Data" Color="#4FD1C5" />
+      <SolidColorBrush x:Key="P.Data.Tint" Color="#12383A" />
+      <SolidColorBrush x:Key="P.Result" Color="#A3A8FF" />
+      <SolidColorBrush x:Key="P.Result.Tint" Color="#282B55" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

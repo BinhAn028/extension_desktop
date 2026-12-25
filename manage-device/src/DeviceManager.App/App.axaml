@@ -1,0 +1,84 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:DeviceManager.Core"
+             xmlns:theme="using:DeviceTools.Theme"
+             x:Class="DeviceManager.App.App"
+             Name="Device Manager"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Icons.axaml" />
+        <ResourceInclude Source="/Colors.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.DataTemplates>
+    <!-- Nguồn và thời điểm ghi một lần ở cuối khối (Reading.SourcesOf); từng dòng có trong chú thích. Trạng thái chỉ hiện khi có vấn đề. -->
+    <DataTemplate DataType="core:Reading">
+      <Border Classes="row" Background="Transparent" ToolTip.Tip="{Binding SourceText}"><Grid ColumnDefinitions="190,*,Auto">
+        <TextBlock Classes="muted" Text="{Binding Label}" />
+        <StackPanel Grid.Column="1" Margin="12,0">
+          <TextBlock Classes="label" Text="{Binding Value}" />
+          <TextBlock Classes="muted small" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <Border Grid.Column="2" Classes="chip" VerticalAlignment="Top" IsVisible="{Binding !IsMeasured}"><TextBlock Classes="small" Text="{Binding StatusText}" /></Border>
+      </Grid></Border>
+    </DataTemplate>
+  </Application.DataTemplates>
+  <Application.Styles>
+    <!-- Theme chung ở thư mục theme/, theo DESIGN.md. Ở đây chỉ để phần riêng của app. -->
+    <StyleInclude Source="/Theme.axaml" />
+    <Style Selector="ComboBox, TextBox, CalendarDatePicker"><Setter Property="Margin" Value="0,0,8,8" /></Style>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="CalendarDatePicker /template/ TextBox">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <!-- Danh sách thiết bị trong bảng xổ -->
+    <Style Selector="ListBox.pick">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="MaxHeight" Value="260" />
+    </Style>
+    <Style Selector="ListBox.pick ListBoxItem">
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <!-- Thẻ số liệu ở Tổng quan: cả thẻ là một nút dẫn tới trang chi tiết -->
+    <Style Selector="Button.card">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="{DynamicResource W.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource W.Line}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="LineHeight" Value="25" />
+    </Style>
+    <!-- Thẻ đề xuất: tên màu mực, số thật lớn, phần giải thích mở ra khi cần -->
+    <Style Selector="TextBlock.figure">
+      <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI, $Default" />
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="LineHeight" Value="32" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ProgressBar.meter">
+      <Setter Property="Height" Value="6" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Background" Value="{DynamicResource W.Track}" />
+      <Setter Property="Foreground" Value="{Binding $self.(theme:PageColor.Solid)}" />
+    </Style>
+  </Application.Styles>
+</Application>

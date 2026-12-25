@@ -6,7 +6,7 @@
              xmlns:controls="clr-namespace:WifiManager.App.Controls"
              xmlns:services="clr-namespace:WifiManager.App.Services">
   <DockPanel>
-    <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+    <ContentControl DockPanel.Dock="Top" Style="{StaticResource PageHeader}" Margin="0,0,0,16" />
     <Grid>
       <StackPanel MaxWidth="380" VerticalAlignment="Center" Visibility="{Binding IsConnected, Converter={StaticResource Visible}, ConverterParameter=Not}">
         <controls:SignalGlyph Width="56" Height="56" Percent="0" HorizontalAlignment="Center" />
@@ -63,13 +63,13 @@
               <ColumnDefinition Width="2*" MinWidth="300" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-              <TextBlock Text="Tín hiệu (dBm)" Style="{StaticResource Heading}" FontSize="16" Margin="0,0,0,8" />
+              <TextBlock Text="Tín hiệu (dBm)" Style="{StaticResource Section}" Margin="0,0,0,8" />
               <controls:TimeSeriesChart Height="158" Values="{Binding SignalValues}" Style="{StaticResource BandChart}" Unit="dBm" Minimum="-100" Maximum="-20" AutomationProperties.Name="Tín hiệu theo thời gian" />
-              <TextBlock Text="Độ trễ tới router (ms)" Style="{StaticResource Heading}" FontSize="16" Margin="0,24,0,8" />
+              <TextBlock Text="Độ trễ tới router (ms)" Style="{StaticResource Section}" Margin="0,24,0,8" />
               <controls:TimeSeriesChart Height="158" Values="{Binding LatencyValues}" Style="{StaticResource BandChart}" Unit="ms" Minimum="0" Maximum="20" AutomationProperties.Name="Độ trễ theo thời gian" />
             </StackPanel>
             <StackPanel Grid.Column="2">
-              <TextBlock Text="Nhận xét và đề xuất" Style="{StaticResource Heading}" FontSize="16" Margin="0,0,0,4" />
+              <TextBlock Text="Nhận xét và đề xuất" Style="{StaticResource Section}" Margin="0,0,0,4" />
               <ItemsControl ItemsSource="{Binding Findings}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>

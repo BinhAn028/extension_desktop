@@ -128,15 +128,15 @@ public sealed class WlanClient : IWlanClient
         {
             try
             {
-                if (FindProfile(interfaceId, name) is { } document)
-                {
-                    result.Add(WlanProfileXml.Parse(name, document with { Scope = scope }));
-                }
+                result.Add(FindProfile(interfaceId, name) is { } document ? WlanProfileXml.Parse(name, document with { Scope = scope }) : Unreadable());
             }
             catch (WlanException e) when (e.Code == WlanException.AccessDenied)
             {
-                result.Add(new SavedProfile(name, null, HasSharedKey: false, AutoConnect: false, scope));
+                result.Add(Unreadable());
             }
+
+            // Vẫn giữ chỗ: vị trí trong danh sách chính là thứ tự ưu tiên, bỏ một mục thì mọi mục sau bị lệch.
+            SavedProfile Unreadable() => new(name, null, HasSharedKey: false, AutoConnect: false, scope);
         }
 
         return result;

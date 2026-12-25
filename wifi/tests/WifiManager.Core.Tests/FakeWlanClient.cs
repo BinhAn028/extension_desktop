@@ -24,6 +24,12 @@ internal sealed class FakeWlanClient : IWlanClient
     /// <summary>Lỗi sẽ ném ra khi đọc danh sách mạng.</summary>
     public WlanException? ReadError { get; set; }
 
+    /// <summary>Lỗi sẽ ném ra khi xóa profile.</summary>
+    public WlanException? DeleteError { get; set; }
+
+    /// <summary>Chạy sau khi đã đọc danh sách và trước khi trả về, để giả lập card trả lời chậm.</summary>
+    public Action<Guid>? OnGetSavedProfiles { get; set; }
+
     public int ScanCount { get; private set; }
 
     public List<string> ConnectAttempts { get; } = [];
@@ -42,8 +48,12 @@ internal sealed class FakeWlanClient : IWlanClient
 
     public WifiConnection? GetConnection(Guid interfaceId) => ReadError is null ? Connection : throw ReadError;
 
-    public IReadOnlyList<SavedProfile> GetSavedProfiles(Guid interfaceId) =>
-        [.. Profiles.Select(p => WlanProfileXml.Parse(p.Name, p.Document))];
+    public IReadOnlyList<SavedProfile> GetSavedProfiles(Guid interfaceId)
+    {
+        IReadOnlyList<SavedProfile> profiles = [.. Profiles.Select(p => WlanProfileXml.Parse(p.Name, p.Document))];
+        OnGetSavedProfiles?.Invoke(interfaceId);
+        return profiles;
+    }
 
     public ProfileDocument? FindProfile(Guid interfaceId, string name) => Profiles.Find(p => p.Name == name).Document;
 
@@ -67,6 +77,11 @@ internal sealed class FakeWlanClient : IWlanClient
 
     public void DeleteProfile(Guid interfaceId, string name)
     {
+        if (DeleteError is not null)
+        {
+            throw DeleteError;
+        }
+
         if (Profiles.RemoveAll(p => p.Name == name) == 0)
         {
             throw new WlanException(WlanException.NotFound, "not found");

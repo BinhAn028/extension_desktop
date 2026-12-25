@@ -43,7 +43,7 @@ public sealed partial class ChannelsViewModel : PageViewModel
     private string? _connectedBssid;
 
     public ChannelsViewModel(WifiMonitor monitor)
-        : base("Phân tích kênh", "DataBarVertical24")
+        : base("Phân tích kênh", "DataBarVertical24", "Channels", "Tìm kênh vắng nhất")
     {
         _monitor = monitor;
         monitor.Updated += Update;
@@ -69,8 +69,9 @@ public sealed partial class ChannelsViewModel : PageViewModel
         ConnectedBssid = _monitor.Connection?.Bssid;
 
         // Lời nhắc trong menu luôn theo băng tần đang dùng, dù trang đang xem băng tần khác.
-        IsHint = _monitor.Connected is { } mine && ChannelAdvisor.Analyze(_monitor.AccessPoints, mine.Band, mine).ShouldChange;
-        Badge = IsHint ? "Nên đổi" : "";
+        var mine = _monitor.Connected is { } connected ? ChannelAdvisor.Analyze(_monitor.AccessPoints, connected.Band, connected) : null;
+        IsHint = mine?.ShouldChange == true;
+        Info = mine is null ? About : IsHint ? $"Nên đổi sang kênh {mine.Best.Candidate.Channel}" : $"Kênh {_monitor.Connected!.Channel} vẫn tốt";
 
         var scale = Math.Max(1, advice.Ratings.Max(r => r.Load));
         Ratings =

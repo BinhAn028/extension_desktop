@@ -24,13 +24,20 @@ public sealed class WifiConnector(IWlanClient client)
         catch
         {
             // Không để lại profile có mật khẩu sai, và trả lại profile cũ nếu có.
-            if (previous is null)
+            try
             {
-                client.DeleteProfile(interfaceId, name);
+                if (previous is null)
+                {
+                    client.DeleteProfile(interfaceId, name);
+                }
+                else
+                {
+                    client.SetProfile(interfaceId, previous, overwrite: true);
+                }
             }
-            else
+            catch (WlanException)
             {
-                client.SetProfile(interfaceId, previous, overwrite: true);
+                // Lý do không kết nối được quan trọng hơn lỗi lúc dọn dẹp.
             }
 
             throw;

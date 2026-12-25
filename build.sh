@@ -9,14 +9,14 @@ command -v dotnet >/dev/null || { echo "Chưa thấy dotnet. Cần cài .NET 10 
 
 build() {
   case $1 in
-    manage) manage/publish.sh ;;
+    manage) manage-device/publish.sh ;;
     # publish.sh của password dựng cả bản macOS nên ở đây gọi thẳng bản Windows.
     password) dotnet publish password/src/DeviceRecovery.App/DeviceRecovery.App.csproj -c Release -r win-x64 --self-contained -p:DebugType=none -o password/publish/win-x64 \
       && find password/publish/win-x64 -name '*.pdb' -delete ;; # Tệp gỡ lỗi của thư viện gốc, không cần khi chạy.
     wifi) dotnet publish wifi/src/WifiManager.App -p:PublishProfile=win-x64 ;;
   esac
 }
-declare -A exe=([manage]=manage/publish/win-x64/DeviceManager.exe [password]=password/publish/win-x64/DeviceRecoveryManager.exe [wifi]=wifi/publish/WifiManager.exe)
+declare -A exe=([manage]=manage-device/publish/win-x64/DeviceManager.exe [password]=password/publish/win-x64/DeviceRecoveryManager.exe [wifi]=wifi/publish/WifiManager.exe)
 
 [ $# -gt 0 ] || set -- manage password wifi
 for app in "$@"; do

@@ -7,7 +7,7 @@
              xmlns:services="clr-namespace:WifiManager.App.Services">
   <DockPanel>
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16" LastChildFill="False">
-      <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+      <ContentControl Style="{StaticResource PageHeader}" />
       <Border DockPanel.Dock="Right">
 <Border Style="{StaticResource SegmentGroup}"><StackPanel Orientation="Horizontal">
 <RadioButton Style="{StaticResource Segment}" GroupName="ChannelBand" AutomationProperties.Name="2,4 GHz" IsChecked="{Binding Band, Converter={StaticResource Equals}, ConverterParameter={x:Static core:WifiBand.Band24}}"><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Margin="0,1,7,0" Fill="{DynamicResource W.Band24}" /><TextBlock Text="2,4 GHz" /></StackPanel></RadioButton>
@@ -47,7 +47,7 @@
         </Border>
         <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" Text="Khối càng cao thì sóng càng mạnh, càng rộng thì chiếm càng nhiều kênh. Mạng bạn đang dùng có viền đậm." />
 
-        <TextBlock Text="So sánh các kênh" Style="{StaticResource Heading}" FontSize="16" Margin="0,28,0,2" />
+        <TextBlock Text="So sánh các kênh" Style="{StaticResource Section}" Margin="0,28,0,2" />
         <TextBlock Text="Một mạng mạnh phủ kín kênh tính là 1. Càng thấp càng tốt." Style="{StaticResource Caption}" Margin="0,0,0,8" />
         <Border Style="{StaticResource Rule}" />
         <ItemsControl ItemsSource="{Binding Ratings}" Focusable="False">

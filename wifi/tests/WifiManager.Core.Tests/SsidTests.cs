@@ -14,8 +14,13 @@ public class SsidTests
         Assert.Equal("Café", Ssid.FromBytes([0x43, 0x61, 0x66, 0xE9]).ToString());
 
     [Fact]
-    public void Replaces_control_characters_so_the_name_is_safe_for_ui_and_xml() =>
+    public void Replaces_control_characters_so_the_name_is_safe_for_ui_and_xml()
+    {
         Assert.Equal("A\uFFFDB", Ssid.FromBytes([0x41, 0x07, 0x42]).ToString());
+        Assert.Equal("A\uFFFDB", Ssid.FromBytes([0x41, 0xEF, 0xBF, 0xBF, 0x42]).ToString());
+        Assert.Equal("A\uFFFDB", Ssid.FromText("A\u202EB").ToString()); // Đổi chiều chữ để giả tên mạng quen.
+        Assert.Equal("👨‍👩‍👧", Ssid.FromText("👨‍👩‍👧").ToString());
+    }
 
     [Theory]
     [InlineData("")]

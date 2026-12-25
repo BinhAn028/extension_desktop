@@ -1,6 +1,6 @@
 ---
 name: Bộ công cụ thiết bị
-description: Hệ thiết kế chung cho wifi, manage và password. Khung xám pha xanh, một màu nhấn chung, còn lại màu dành cho dữ liệu.
+description: Hệ thiết kế chung cho wifi, manage và password. Khung xám pha xanh, một màu nhấn chung, mỗi trang một màu để chỉ đường, còn lại màu dành cho dữ liệu.
 colors:
   chrome: "#E8EFFC"
   surface: "#FFFFFF"
@@ -15,9 +15,6 @@ colors:
   ink2: "#596070"
   hover: "#F3F4F7"
   selected: "#E9EBEF"
-  nav-hover: "#D9E4FA"
-  nav-selected: "#FFFFFF"
-  nav-line: "#C5D4F2"
   track: "#E3E5EA"
   thumb: "#FFFFFF"
   good: "#147A3D"
@@ -43,9 +40,6 @@ colors:
   ink2-dark: "#A3A9B6"
   hover-dark: "#22252A"
   selected-dark: "#2C3037"
-  nav-hover-dark: "#1A2236"
-  nav-selected-dark: "#1D2B4A"
-  nav-line-dark: "#34456E"
   track-dark: "#31353D"
   thumb-dark: "#3A3F48"
   good-dark: "#5CC98A"
@@ -105,16 +99,11 @@ components:
     textColor: "{colors.on-accent}"
     rounded: "{rounded.control}"
   menu-item:
-    textColor: "{colors.ink2}"
-    rounded: "{rounded.menu}"
-    height: "42px"
-    padding: "0 11px"
-  menu-item-hover:
-    backgroundColor: "{colors.nav-hover}"
     textColor: "{colors.ink}"
-  menu-item-selected:
-    backgroundColor: "{colors.nav-selected}"
-    textColor: "{colors.accent}"
+    rounded: "{rounded.menu}"
+    padding: "6px 8px"
+  menu-item-hover:
+    backgroundColor: "{colors.hover}"
   panel:
     backgroundColor: "{colors.panel}"
     rounded: "{rounded.panel}"
@@ -142,17 +131,17 @@ components:
 
 **Creative North Star: "Mặt đồng hồ đo"**
 
-Mặt đồng hồ tốt gần như không có màu, nên khi kim chạm vạch đỏ ta thấy ngay. Ba ứng dụng theo tinh thần đó: khung nhạt, một màu nhấn xanh dương cho nút chính và mục đang chọn, các màu khác chỉ xuất hiện khi mang thông tin. `manage` có nhiều trang nên dùng thêm màu để chỉ đường: mỗi trang một màu, xem mục Màu của `manage`.
+Mặt đồng hồ tốt gần như không có màu, nên khi kim chạm vạch đỏ ta thấy ngay. Ba ứng dụng theo tinh thần đó: khung nhạt, một màu nhấn xanh dương cho nút chính và lựa chọn, mỗi trang một màu để chỉ đường (xem mục Màu của trang), các màu khác chỉ xuất hiện khi mang thông tin.
 
 Người dùng mở các ứng dụng này để làm xong một việc: tìm kênh Wi-Fi tốt hơn, dọn ổ đĩa, vào lại máy bị khóa. Giao diện vì thế gọn, dễ quét mắt, và luôn nói bằng chữ điều mà màu đang nói.
 
-Tài liệu này được trích từ `wifi`, nơi hệ thiết kế hình thành. Hai ứng dụng còn lại dùng lại nó qua `theme/Theme.axaml`.
+Khung của ba ứng dụng giống nhau và lấy `manage` làm chuẩn. `manage` và `password` dùng chung `theme/Theme.axaml` và `theme/PageColor.cs`. `wifi` là WPF nên chép lại cùng các quy tắc đó.
 
 | Ứng dụng | Nền tảng | Màu và kiểu dáng nằm ở |
 |---|---|---|
-| `wifi` | WPF, WPF-UI | `wifi/src/WifiManager.App/Themes/` và `Styles.xaml` |
+| `wifi` | WPF, WPF-UI | `wifi/src/WifiManager.App/Themes/`, `Styles.xaml` và `PageColor.cs` |
 | `manage` | Avalonia | `theme/Theme.axaml`, phần riêng trong `App.axaml`, màu riêng trong `Colors.axaml`, biểu tượng trong `Icons.axaml` |
-| `password` | Avalonia | `theme/Theme.axaml`, phần riêng trong `App.axaml` |
+| `password` | Avalonia | Như `manage`: `theme/Theme.axaml`, `App.axaml`, `Colors.axaml`, `Icons.axaml` |
 
 **Key Characteristics:**
 - Khung xám pha xanh, màu nhấn xanh dương dùng chung.
@@ -178,9 +167,12 @@ Màu trạng thái, luôn đi cùng chữ hoặc biểu tượng.
 Màu dữ liệu, hiện chỉ `wifi` dùng. Bộ ba đã được kiểm tra với các dạng mù màu trên cả hai nền.
 - **Cam 2,4 GHz** (`band24`), **Lam 5 GHz** (`band5`), **Tím 6 GHz** (`band6`).
 
-### Màu của `manage`
-Chỉ `manage` dùng, nằm trong `manage/src/DeviceManager.App/Colors.axaml`, có bản sáng và bản tối.
-- **Màu trang** (`P.{Page}`, `P.{Page}.Tint`): xanh dương Tổng quan, xanh ngọc Dung lượng, tím Ứng dụng, hồng Điều khiển, cam Hiệu năng, xanh trời Mạng, chàm Phần cứng, tím hồng Đề xuất. Dùng cho ô biểu tượng, mục menu đang chọn, tên mục trong trang và thẻ dẫn tới trang đó. Trong XAML, đặt `local:PageColor.Of` rồi dùng lớp `tile page`.
+### Màu của trang
+Mỗi ứng dụng có bộ riêng, bản sáng và bản tối: `Colors.axaml` ở `manage` và `password`, `Themes/` ở `wifi`.
+- **Màu trang** (`P.{Page}`, `P.{Page}.Tint`): dùng cho ô biểu tượng, mục menu đang chọn, tên mục trong trang và thẻ dẫn tới trang đó. Đặt `PageColor.Of` lên phần tử ngoài cùng, mọi thứ bên trong tự lấy màu.
+- `manage`: xanh dương Tổng quan, xanh ngọc Dung lượng, tím Ứng dụng, hồng Điều khiển, cam Hiệu năng, xanh trời Mạng, chàm Phần cứng, tím hồng Đề xuất.
+- `password`: xanh dương Chọn thiết bị, tím Xác định loại khóa, hồng Phương án, xanh ngọc Kiểm tra dữ liệu, chàm Kết quả. Trang hướng dẫn và trang xóa máy lấy màu của mục cha.
+- `wifi`: xanh dương Mạng xung quanh, hồng Phân tích kênh, xanh ngọc Chất lượng kết nối, tím hồng Mạng đã lưu, xám Cài đặt. Không dùng cam, lam hay tím của ba băng tần.
 - Màu trang không báo trạng thái. Trạng thái vẫn là `good`, `warn`, `bad` kèm chữ.
 
 ### Neutral
@@ -191,11 +183,12 @@ Chỉ `manage` dùng, nằm trong `manage/src/DeviceManager.App/Colors.axaml`, c
 - **Đường** (`line`, `line-strong`): ngăn dòng và viền khối; viền nút.
 - **Viền ô nhập** (`field`): đậm hơn viền nút để đạt 3:1. Chỉ có trong theme Avalonia, vì WPF-UI tự vẽ viền ô nhập.
 - **Rê chuột** (`hover`) và **nền phụ** (`selected`): dòng bảng, nút khi rê chuột, nhãn, thông báo.
-- **Menu** (`nav-hover`, `nav-selected`, `nav-line`): trạng thái của mục menu trên nền khung.
 - **Rãnh và núm** (`track`, `thumb`): thanh đo, nhóm nút chọn một.
 
 ### Named Rules
 **Quy tắc màu là dữ liệu.** Nếu bỏ màu đi mà không mất thông tin nào thì màu đó không nên có ở đấy.
+
+**Quy tắc nói một lần.** Mỗi khối có một số chính và một câu. Không lặp lại điều mà nút, nhãn hoặc dòng bên cạnh đã nói, không viết câu báo rằng "không có gì".
 
 **Quy tắc nói bằng chữ.** Xóa hết màu, người dùng vẫn phải đọc được trạng thái.
 
@@ -220,10 +213,15 @@ Chỉ `manage` dùng, nằm trong `manage/src/DeviceManager.App/Colors.axaml`, c
 
 ## Layout
 
-- **Khung:** menu bên trái trên nền `chrome`; nội dung là một tờ `surface` có viền mảnh và góc trên bo 10px. `password` đi theo từng bước nên không có menu.
+- **Khung:** menu bên trái trên nền `chrome`; nội dung là một tờ `surface` có viền mảnh và góc trên bo 10px. Ở `password`, các mục menu là các bước; khi chưa chọn thiết bị thì chỉ mở được bước đầu.
 - **Lề trang:** 28px hai bên, 22px phía trên. Khối cách nhau 12px, bên trong khối đệm 16px.
-- **Menu:** 232px ở `wifi`, 232px ở `manage`. Thu còn 44px ở `wifi`, 52px ở `manage`, chỉ có biểu tượng, khi cửa sổ hẹp: dưới 1240px ở `wifi`, dưới 900px (đã chia cho mức phóng chữ) ở `manage`. Cả hai cũng thu gọn được bằng Ctrl+B.
-- **Khung của `manage`:** thanh trên là một khối nền `surface`, chia nhóm có nhãn bằng đường mảnh: thiết bị, kết nối, quyền, việc đang chạy, nút Dừng. Khi hẹp dưới 760px, kết nối và quyền dồn vào dòng dưới tên thiết bị. Nút Dừng chỉ là nút chính khi có việc đang chạy. Cuối menu là Hiển thị (giao diện, cỡ chữ) và Thu gọn. Bảng xổ phải tự phóng theo cỡ chữ.
+- **Menu:** 232px. Thu còn 52px, chỉ có biểu tượng, khi cửa sổ hẹp: dưới 1240px ở `wifi`, dưới 900px (đã chia cho mức phóng chữ) ở `manage` và `password`. Cũng thu gọn được bằng Ctrl+B.
+- **Thanh trên:** một khối nền `surface`, chia nhóm có nhãn bằng đường mảnh, nút hành động chung ở mép phải.
+  - `manage`: thiết bị, kết nối, quyền, việc đang chạy, nút Dừng. Nút Dừng chỉ là nút chính khi có việc đang chạy.
+  - `password`: thiết bị, chế độ, thời hạn 72 giờ nếu có, nút Kết thúc phiên.
+  - `wifi`: mạng đang dùng (bấm để mở Chất lượng kết nối), tín hiệu, card Wi-Fi, việc đang chạy, nút Quét lại.
+  - Khi hẹp dưới 760px, `manage` và `password` dồn các nhóm phụ vào dòng dưới tên thiết bị.
+- **Cuối menu:** một khối riêng gồm Hiển thị (giao diện, cỡ chữ) và Thu gọn. Ở `wifi`, chỗ của Hiển thị là trang Cài đặt. Bảng xổ phải tự phóng theo cỡ chữ.
 - **Bề rộng đọc:** `password` giới hạn 760px, `manage` 1000px. `wifi` dùng hết bề ngang.
 - **Danh sách và chi tiết:** ở `wifi`, danh sách bên trái, chi tiết và hành động bên phải (khung 308px), giống nhau ở các trang.
 - **Phóng chữ:** `manage` và `password` có mức 100%, 150%, 200%. Ở 200%, không nút nào được tràn khỏi cửa sổ.
@@ -237,7 +235,7 @@ Không đổ bóng trong nội dung. Độ sâu đến từ ba lớp sắc độ
 
 ## Shapes
 
-Góc bo nhỏ dần theo cấp: khối và tờ nội dung 10px, mục menu và thông báo 8px, dòng đang chọn trong bảng của `wifi` 7px, thẻ chọn 6px, nút, ô nhập và nhãn 4px. Viền luôn 1px và đều bốn phía. Biểu tượng là Fluent UI System Icons cỡ 20px: nét mảnh khi thường, bản đặc khi đang chọn.
+Góc bo nhỏ dần theo cấp: khối và tờ nội dung 10px, mục menu và thông báo 8px, dòng đang chọn trong bảng của `wifi` 7px, thẻ chọn và ô biểu tượng 6px, nút, ô nhập và nhãn 4px. Viền luôn 1px và đều bốn phía. Biểu tượng là Fluent UI System Icons cỡ 20px: nét mảnh khi thường, bản đặc khi đang chọn.
 
 Biểu tượng ứng dụng (`Assets/app.ico`, đủ cỡ 16, 24, 32, 48, 64, 256) là hình Fluent màu trắng trên ô vuông bo góc khoảng 20%, sáng hơn một chút ở phía trên: `wifi` sóng Wi-Fi trên nền xanh, `manage` máy tính và điện thoại trên nền màu nhấn, `password` chìa khóa trên nền xám mực. Nền của `password` nhạt hơn `ink` để không chìm vào thanh tác vụ tối.
 
@@ -251,10 +249,13 @@ Biểu tượng ứng dụng (`Assets/app.ico`, đủ cỡ 16, 24, 32, 48, 64, 2
 
 ### Chips
 - **Thường:** nền `selected`, chữ `ink`.
-- **Cảnh báo:** nền `warn-tint`, chữ `warn`. **Tốt:** nền `good-tint`, chữ `good`.
+- **Cảnh báo:** nền `warn-tint`, chữ `warn`. **Tốt:** nền `good-tint`, chữ `good`. **Hỏng:** nền `bad-tint`, chữ `bad`.
 
 ### Cards / Containers
 - **Khối:** nền `panel`, viền `line`, bo 10px, đệm 16px, không bóng.
+- **Thẻ số liệu** (chỉ `manage`, trang Tổng quan): cả thẻ là một nút dẫn tới trang liên quan. Trên cùng là ô biểu tượng theo màu trang, tên và nhãn trạng thái; giữa là số chính 600; dưới là một câu giải thích. Thanh đo chỉ dùng khi số là phần trăm có trần 100. Chưa đọc được thì ghi rõ, không để trống hay điền 0. Hai cột, còn một cột khi hẹp dưới 560px.
+- **Thẻ đề xuất** (chỉ `manage`): chia nhóm theo mức độ, mỗi nhóm có tên. Trong thẻ, từ trên xuống là ô biểu tượng theo màu của trang có số đo, tên việc 16px màu `ink`; một số lớn 24px và cạnh nó một câu ngắn; thanh đo nếu số có trần 100%; tối đa 8 dòng cho biết thứ gì làm nên con số đó; các bước làm đánh số; các nút. Nhãn chỉ dùng cho việc cần xử lý sớm. Danh sách chọn hiện 6 mục đầu. Số đo đầy đủ, ảnh hưởng và cách khôi phục nằm sau nút Chi tiết, và luôn hiện đủ ở bản xem trước.
+- **Dòng số đo** (chỉ `manage`): tên `ink2`, giá trị 600, trung vị và giới hạn ở dòng nhỏ bên dưới. Nguồn và giờ đọc ghi một lần ở cuối khối. Nhãn trạng thái chỉ hiện khi không đo được đầy đủ.
 - **Thông báo:** nền `warn-tint` cho cảnh báo, `selected` cho thông tin. Chữ `ink`, không viền.
 
 ### Inputs / Fields
@@ -262,9 +263,10 @@ Biểu tượng ứng dụng (`Assets/app.ico`, đủ cỡ 16, 24, 32, 48, 64, 2
 - Chữ gợi ý dùng `ink2`, không làm mờ thêm.
 
 ### Navigation
-- Mục cao 42px, biểu tượng 20px, cách nhau 4px. Đang chọn: nền `nav-selected`, viền `nav-line`, chữ 600 màu `accent`, biểu tượng đặc.
-- Ở `manage`, mục được gom thành khối nền `surface` bo 10px, cách nhau 8px; nhóm từ hai mục trở lên có tên 12.5px. Mỗi mục có ô biểu tượng 32px theo màu trang, tên và một dòng thông tin `ink2`. Đang chọn: nền nhạt của trang, ô biểu tượng nền màu trang. Dòng thông tin là số đã đọc được, nếu chưa có thì nói trang để làm gì; không ghi số cũ hay số ước đoán.
-- Mục có thể mang số đếm, hoặc nhãn nhắc màu `warn`. Khi menu thu gọn, nhãn nhắc thành một chấm.
+- Mục được gom thành khối nền `surface` bo 10px, cách nhau 8px; nhóm từ hai mục trở lên có tên 12.5px. Bấm vào tên nhóm không mở trang.
+- Mỗi mục có ô biểu tượng 32px theo màu trang, tên và một dòng thông tin `ink2`. Đang chọn: nền nhạt của trang, tên 600, ô biểu tượng nền màu trang, biểu tượng đặc.
+- Dòng thông tin là điều đã đọc được, nếu chưa có thì nói trang để làm gì; không ghi số cũ hay số ước đoán. Lời nhắc dùng chữ màu `warn`; ở `wifi`, khi menu thu gọn, lời nhắc thành một chấm.
+- Đầu mỗi trang là ô biểu tượng nền màu trang và tên trang.
 - Khi thu gọn, mỗi mục vẫn giữ tên cho trình đọc màn hình và hiện tên khi rê chuột.
 
 ### Tables
@@ -284,7 +286,7 @@ Biểu tượng ứng dụng (`Assets/app.ico`, đủ cỡ 16, 24, 32, 48, 64, 2
 - **Do** đổi màu ở cả ba nơi: file này, `wifi/.../Themes/` và `theme/Theme.axaml`. Một test trong `manage` báo đỏ nếu chúng lệch nhau.
 
 ### Don't:
-- **Don't** thêm màu nhấn thứ hai. Màu theo trang chỉ có ở `manage`, trong `Colors.axaml`.
+- **Don't** thêm màu nhấn thứ hai. Màu theo trang chỉ để chỉ đường, không dùng cho nút hay lựa chọn.
 - **Don't** dùng `good`, `warn`, `bad` để trang trí, hoặc tô xanh cho điều chưa chắc chắn.
 - **Don't** dùng vạch màu một bên, dải chuyển màu trang trí hay nền kính mờ.
 - **Don't** thêm style cho `TextBox` vào theme chung. `password` có test cấm tham chiếu tới ô nhập chữ; hãy đổi màu bằng khóa `TextControl*`.
